@@ -28,12 +28,12 @@
 - [x] Add an independent shuffled queue per category. Advance after solving the current puzzle, finish each cycle before repeating, and resume the current attempt when returning to a category.
 - [x] Add versioned storage functions compatible with localStorage, with replay and validation. Connect them to browser storage in the React integration.
 - [x] Add `resetCurrent` to clear the active attempt's history while preserving category progress.
-- [ ] Expose reset, hint and solution actions. Reset starts an empty move history. Hint and solution viewing leave the attempt unchanged. Pass the original layout and accepted moves to the board's replay integration.
+- [x] Expose reset, hint and solution actions in the game controller. The snapshot exposes the initial layout and accepted history for the board's replay integration.
 
 ## 4. React and board integration
 
-- [ ] Agree on the shared Vite entry point and React state adapter with the board developer. Route preview checks to `canMove` and call `commitMove` once at placement. Keep further input locked until the hand animation finishes.
-- [ ] Wire category, hint, solution, reset and completion actions. Verify the same move sequence can be rendered live and exported after reload.
+- [x] Add the React adapter and the two-step placement contract. Lock game actions until `finish()`, and persist once when the animation calls `place()`.
+- [ ] Integrate the adapter with the board developer's camera, hand and visual controls. Verify that accepted moves can be animated live and exported after reload.
 
 ## 5. Mobile gestures
 
