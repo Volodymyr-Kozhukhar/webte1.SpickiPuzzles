@@ -1,0 +1,367 @@
+[
+  {
+    "id": "numeric-1",
+    "category": "numeric",
+    "prompt": "Presuň zápalku tak, aby platila rovnosť.",
+    "hint": "Skús zmeniť výsledok alebo presunúť zvislú zápalku zo znamienka.",
+    "slots": [
+      {"id": "0b", "x": 19, "y": 45, "angle": 90},
+      {"id": "0c", "x": 19, "y": 55, "angle": 90},
+      {"id": "1h", "x": 32, "y": 50, "angle": 0},
+      {"id": "1v", "x": 32, "y": 50, "angle": 90},
+      {"id": "2a", "x": 50, "y": 40, "angle": 0},
+      {"id": "2b", "x": 55, "y": 45, "angle": 90},
+      {"id": "2g", "x": 50, "y": 50, "angle": 0},
+      {"id": "2e", "x": 45, "y": 55, "angle": 90},
+      {"id": "2d", "x": 50, "y": 60, "angle": 0},
+      {"id": "3h", "x": 68, "y": 46, "angle": 0},
+      {"id": "3t", "x": 68, "y": 54, "angle": 0},
+      {"id": "4a", "x": 86, "y": 40, "angle": 0},
+      {"id": "4f", "x": 81, "y": 45, "angle": 90},
+      {"id": "4g", "x": 86, "y": 50, "angle": 0},
+      {"id": "4c", "x": 91, "y": 55, "angle": 90},
+      {"id": "4d", "x": 86, "y": 60, "angle": 0},
+      {"id": "4b", "x": 91, "y": 45, "angle": 90},
+      {"id": "0a", "x": 14, "y": 40, "angle": 0}
+    ],
+    "initial": ["0b", "0c", "1h", "1v", "2a", "2b", "2g", "2e", "2d", "3h", "3t", "4a", "4f", "4g", "4c", "4d"],
+    "solutions": [
+      ["0b", "0c", "1h", "1v", "2a", "2b", "2g", "2e", "2d", "3h", "3t", "4a", "4b", "4g", "4c", "4d"],
+      ["0a", "0b", "0c", "1h", "2a", "2b", "2g", "2e", "2d", "3h", "3t", "4a", "4f", "4g", "4c", "4d"]
+    ]
+  },
+  {
+    "id": "numeric-2",
+    "category": "numeric",
+    "prompt": "Presuň zápalku tak, aby platila rovnosť.",
+    "hint": "Na pravej strane zmeň päťku na trojku.",
+    "slots": [
+      {"id": "0a", "x": 14, "y": 40, "angle": 0},
+      {"id": "0f", "x": 9, "y": 45, "angle": 90},
+      {"id": "0g", "x": 14, "y": 50, "angle": 0},
+      {"id": "0e", "x": 9, "y": 55, "angle": 90},
+      {"id": "0c", "x": 19, "y": 55, "angle": 90},
+      {"id": "0d", "x": 14, "y": 60, "angle": 0},
+      {"id": "1h", "x": 32, "y": 50, "angle": 0},
+      {"id": "2a", "x": 50, "y": 40, "angle": 0},
+      {"id": "2b", "x": 55, "y": 45, "angle": 90},
+      {"id": "2g", "x": 50, "y": 50, "angle": 0},
+      {"id": "2c", "x": 55, "y": 55, "angle": 90},
+      {"id": "2d", "x": 50, "y": 60, "angle": 0},
+      {"id": "3h", "x": 68, "y": 46, "angle": 0},
+      {"id": "3t", "x": 68, "y": 54, "angle": 0},
+      {"id": "4a", "x": 86, "y": 40, "angle": 0},
+      {"id": "4f", "x": 81, "y": 45, "angle": 90},
+      {"id": "4g", "x": 86, "y": 50, "angle": 0},
+      {"id": "4c", "x": 91, "y": 55, "angle": 90},
+      {"id": "4d", "x": 86, "y": 60, "angle": 0},
+      {"id": "4b", "x": 91, "y": 45, "angle": 90}
+    ],
+    "initial": ["0a", "0f", "0g", "0e", "0c", "0d", "1h", "2a", "2b", "2g", "2c", "2d", "3h", "3t", "4a", "4f", "4g", "4c", "4d"],
+    "solutions": [
+      ["0a", "0f", "0g", "0e", "0c", "0d", "1h", "2a", "2b", "2g", "2c", "2d", "3h", "3t", "4a", "4b", "4g", "4c", "4d"]
+    ]
+  },
+  {
+    "id": "numeric-3",
+    "category": "numeric",
+    "prompt": "Presuň zápalku tak, aby platila rovnosť.",
+    "hint": "Pozri sa na dolnú polovicu číslice na pravej strane.",
+    "slots": [
+      {"id": "0a", "x": 14, "y": 40, "angle": 0},
+      {"id": "0b", "x": 19, "y": 45, "angle": 90},
+      {"id": "0f", "x": 9, "y": 45, "angle": 90},
+      {"id": "0g", "x": 14, "y": 50, "angle": 0},
+      {"id": "0c", "x": 19, "y": 55, "angle": 90},
+      {"id": "0d", "x": 14, "y": 60, "angle": 0},
+      {"id": "1h", "x": 32, "y": 50, "angle": 0},
+      {"id": "2f", "x": 45, "y": 45, "angle": 90},
+      {"id": "2g", "x": 50, "y": 50, "angle": 0},
+      {"id": "2b", "x": 55, "y": 45, "angle": 90},
+      {"id": "2c", "x": 55, "y": 55, "angle": 90},
+      {"id": "3h", "x": 68, "y": 46, "angle": 0},
+      {"id": "3t", "x": 68, "y": 54, "angle": 0},
+      {"id": "4a", "x": 86, "y": 40, "angle": 0},
+      {"id": "4b", "x": 91, "y": 45, "angle": 90},
+      {"id": "4g", "x": 86, "y": 50, "angle": 0},
+      {"id": "4c", "x": 91, "y": 55, "angle": 90},
+      {"id": "4d", "x": 86, "y": 60, "angle": 0},
+      {"id": "4f", "x": 81, "y": 45, "angle": 90}
+    ],
+    "initial": ["0a", "0b", "0f", "0g", "0c", "0d", "1h", "2f", "2g", "2b", "2c", "3h", "3t", "4a", "4b", "4g", "4c", "4d"],
+    "solutions": [
+      ["0a", "0b", "0f", "0g", "0c", "0d", "1h", "2f", "2g", "2b", "2c", "3h", "3t", "4a", "4f", "4g", "4c", "4d"]
+    ]
+  },
+  {
+    "id": "numeric-4",
+    "category": "numeric",
+    "prompt": "Presuň zápalku tak, aby platila rovnosť.",
+    "hint": "Stačí zmeniť druhý sčítanec.",
+    "slots": [
+      {"id": "0a", "x": 14, "y": 40, "angle": 0},
+      {"id": "0f", "x": 9, "y": 45, "angle": 90},
+      {"id": "0g", "x": 14, "y": 50, "angle": 0},
+      {"id": "0e", "x": 9, "y": 55, "angle": 90},
+      {"id": "0c", "x": 19, "y": 55, "angle": 90},
+      {"id": "0d", "x": 14, "y": 60, "angle": 0},
+      {"id": "1h", "x": 32, "y": 50, "angle": 0},
+      {"id": "1v", "x": 32, "y": 50, "angle": 90},
+      {"id": "2a", "x": 50, "y": 40, "angle": 0},
+      {"id": "2b", "x": 55, "y": 45, "angle": 90},
+      {"id": "2g", "x": 50, "y": 50, "angle": 0},
+      {"id": "2c", "x": 55, "y": 55, "angle": 90},
+      {"id": "2d", "x": 50, "y": 60, "angle": 0},
+      {"id": "3h", "x": 68, "y": 46, "angle": 0},
+      {"id": "3t", "x": 68, "y": 54, "angle": 0},
+      {"id": "4a", "x": 86, "y": 40, "angle": 0},
+      {"id": "4b", "x": 91, "y": 45, "angle": 90},
+      {"id": "4c", "x": 91, "y": 55, "angle": 90},
+      {"id": "4d", "x": 86, "y": 60, "angle": 0},
+      {"id": "4e", "x": 81, "y": 55, "angle": 90},
+      {"id": "4f", "x": 81, "y": 45, "angle": 90},
+      {"id": "4g", "x": 86, "y": 50, "angle": 0},
+      {"id": "2e", "x": 45, "y": 55, "angle": 90}
+    ],
+    "initial": ["0a", "0f", "0g", "0e", "0c", "0d", "1h", "1v", "2a", "2b", "2g", "2c", "2d", "3h", "3t", "4a", "4b", "4c", "4d", "4e", "4f", "4g"],
+    "solutions": [
+      ["0a", "0f", "0g", "0e", "0c", "0d", "1h", "1v", "2a", "2b", "2g", "2e", "2d", "3h", "3t", "4a", "4b", "4c", "4d", "4e", "4f", "4g"]
+    ]
+  },
+  {
+    "id": "numeric-5",
+    "category": "numeric",
+    "prompt": "Presuň zápalku tak, aby platila rovnosť.",
+    "hint": "Zápalku môžeš presunúť aj medzi číslicou a znamienkom.",
+    "slots": [
+      {"id": "0a", "x": 14, "y": 40, "angle": 0},
+      {"id": "0b", "x": 19, "y": 45, "angle": 90},
+      {"id": "0g", "x": 14, "y": 50, "angle": 0},
+      {"id": "0c", "x": 19, "y": 55, "angle": 90},
+      {"id": "0d", "x": 14, "y": 60, "angle": 0},
+      {"id": "1h", "x": 32, "y": 50, "angle": 0},
+      {"id": "2a", "x": 50, "y": 40, "angle": 0},
+      {"id": "2b", "x": 55, "y": 45, "angle": 90},
+      {"id": "2g", "x": 50, "y": 50, "angle": 0},
+      {"id": "2c", "x": 55, "y": 55, "angle": 90},
+      {"id": "2d", "x": 50, "y": 60, "angle": 0},
+      {"id": "3h", "x": 68, "y": 46, "angle": 0},
+      {"id": "3t", "x": 68, "y": 54, "angle": 0},
+      {"id": "4a", "x": 86, "y": 40, "angle": 0},
+      {"id": "4b", "x": 91, "y": 45, "angle": 90},
+      {"id": "4c", "x": 91, "y": 55, "angle": 90},
+      {"id": "4d", "x": 86, "y": 60, "angle": 0},
+      {"id": "4e", "x": 81, "y": 55, "angle": 90},
+      {"id": "4f", "x": 81, "y": 45, "angle": 90},
+      {"id": "4g", "x": 86, "y": 50, "angle": 0},
+      {"id": "1v", "x": 32, "y": 50, "angle": 90},
+      {"id": "0f", "x": 9, "y": 45, "angle": 90}
+    ],
+    "initial": ["0a", "0b", "0g", "0c", "0d", "1h", "2a", "2b", "2g", "2c", "2d", "3h", "3t", "4a", "4b", "4c", "4d", "4e", "4f", "4g"],
+    "solutions": [
+      ["0a", "0b", "0g", "0c", "0d", "1h", "1v", "2a", "2b", "2g", "2c", "2d", "3h", "3t", "4a", "4f", "4g", "4e", "4c", "4d"],
+      ["0a", "0b", "0f", "0g", "0c", "0d", "1h", "2a", "2b", "2g", "2c", "2d", "3h", "3t", "4a", "4f", "4g", "4e", "4c", "4d"]
+    ]
+  },
+  {
+    "id": "roman-1",
+    "category": "roman",
+    "prompt": "Oprav rovnosť s rímskymi číslami presunutím zápalky.",
+    "hint": "Presuň jednotku z výsledku k prvému číslu.",
+    "slots": [
+      {"id": "0-0-i", "x": 16, "y": 50, "angle": 90},
+      {"id": "0-1-i", "x": 24.5, "y": 50, "angle": 90},
+      {"id": "1-0-bar", "x": 41.5, "y": 50, "angle": 0},
+      {"id": "1-0-stem", "x": 41.5, "y": 50, "angle": 90},
+      {"id": "2-0-i", "x": 50, "y": 50, "angle": 90},
+      {"id": "2-1-i", "x": 58.5, "y": 50, "angle": 90},
+      {"id": "3-0-top", "x": 67, "y": 48, "angle": 0},
+      {"id": "3-0-bottom", "x": 67, "y": 52, "angle": 0},
+      {"id": "4-0-v1", "x": 73.5, "y": 50, "angle": 65},
+      {"id": "4-0-v2", "x": 77.5, "y": 50, "angle": 115},
+      {"id": "4-1-i", "x": 84, "y": 50, "angle": 90},
+      {"id": "0-2-i", "x": 33, "y": 50, "angle": 90}
+    ],
+    "initial": ["0-0-i", "0-1-i", "1-0-bar", "1-0-stem", "2-0-i", "2-1-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2", "4-1-i"],
+    "solutions": [
+      ["0-0-i", "0-1-i", "0-2-i", "1-0-bar", "1-0-stem", "2-0-i", "2-1-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2"]
+    ]
+  },
+  {
+    "id": "roman-2",
+    "category": "roman",
+    "prompt": "Oprav rovnosť s rímskymi číslami presunutím zápalky.",
+    "hint": "Prvý sčítanec je príliš malý.",
+    "slots": [
+      {"id": "0-0-i", "x": 16, "y": 50, "angle": 90},
+      {"id": "1-0-bar", "x": 33, "y": 50, "angle": 0},
+      {"id": "1-0-stem", "x": 33, "y": 50, "angle": 90},
+      {"id": "2-0-i", "x": 41.5, "y": 50, "angle": 90},
+      {"id": "2-1-i", "x": 50, "y": 50, "angle": 90},
+      {"id": "2-2-i", "x": 58.5, "y": 50, "angle": 90},
+      {"id": "3-0-top", "x": 67, "y": 48, "angle": 0},
+      {"id": "3-0-bottom", "x": 67, "y": 52, "angle": 0},
+      {"id": "4-0-v1", "x": 73.5, "y": 50, "angle": 65},
+      {"id": "4-0-v2", "x": 77.5, "y": 50, "angle": 115},
+      {"id": "4-1-i", "x": 84, "y": 50, "angle": 90},
+      {"id": "0-1-i", "x": 24.5, "y": 50, "angle": 90}
+    ],
+    "initial": ["0-0-i", "1-0-bar", "1-0-stem", "2-0-i", "2-1-i", "2-2-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2", "4-1-i"],
+    "solutions": [
+      ["0-0-i", "0-1-i", "1-0-bar", "1-0-stem", "2-0-i", "2-1-i", "2-2-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2"]
+    ]
+  },
+  {
+    "id": "roman-3",
+    "category": "roman",
+    "prompt": "Oprav rovnosť s rímskymi číslami presunutím zápalky.",
+    "hint": "Zmenši pravú stranu a zväčši druhý sčítanec.",
+    "slots": [
+      {"id": "0-0-i", "x": 7.5, "y": 50, "angle": 90},
+      {"id": "0-1-i", "x": 16, "y": 50, "angle": 90},
+      {"id": "0-2-i", "x": 24.5, "y": 50, "angle": 90},
+      {"id": "1-0-bar", "x": 33, "y": 50, "angle": 0},
+      {"id": "1-0-stem", "x": 33, "y": 50, "angle": 90},
+      {"id": "2-0-i", "x": 41.5, "y": 50, "angle": 90},
+      {"id": "2-1-i", "x": 50, "y": 50, "angle": 90},
+      {"id": "3-0-top", "x": 67, "y": 48, "angle": 0},
+      {"id": "3-0-bottom", "x": 67, "y": 52, "angle": 0},
+      {"id": "4-0-v1", "x": 73.5, "y": 50, "angle": 65},
+      {"id": "4-0-v2", "x": 77.5, "y": 50, "angle": 115},
+      {"id": "4-1-i", "x": 84, "y": 50, "angle": 90},
+      {"id": "4-2-i", "x": 92.5, "y": 50, "angle": 90},
+      {"id": "2-2-i", "x": 58.5, "y": 50, "angle": 90}
+    ],
+    "initial": ["0-0-i", "0-1-i", "0-2-i", "1-0-bar", "1-0-stem", "2-0-i", "2-1-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2", "4-1-i", "4-2-i"],
+    "solutions": [
+      ["0-0-i", "0-1-i", "0-2-i", "1-0-bar", "1-0-stem", "2-0-i", "2-1-i", "2-2-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2", "4-1-i"]
+    ]
+  },
+  {
+    "id": "roman-4",
+    "category": "roman",
+    "prompt": "Oprav rovnosť s rímskymi číslami presunutím zápalky.",
+    "hint": "Zober poslednú jednotku z prvého čísla.",
+    "slots": [
+      {"id": "0-0-v1", "x": 14, "y": 50, "angle": 65},
+      {"id": "0-0-v2", "x": 18, "y": 50, "angle": 115},
+      {"id": "0-1-i", "x": 24.5, "y": 50, "angle": 90},
+      {"id": "0-2-i", "x": 33, "y": 50, "angle": 90},
+      {"id": "1-0-bar", "x": 41.5, "y": 50, "angle": 0},
+      {"id": "1-0-stem", "x": 41.5, "y": 50, "angle": 90},
+      {"id": "2-0-i", "x": 50, "y": 50, "angle": 90},
+      {"id": "3-0-top", "x": 58.5, "y": 48, "angle": 0},
+      {"id": "3-0-bottom", "x": 58.5, "y": 52, "angle": 0},
+      {"id": "4-0-v1", "x": 65, "y": 50, "angle": 65},
+      {"id": "4-0-v2", "x": 69, "y": 50, "angle": 115},
+      {"id": "4-1-i", "x": 75.5, "y": 50, "angle": 90},
+      {"id": "4-2-i", "x": 84, "y": 50, "angle": 90}
+    ],
+    "initial": ["0-0-v1", "0-0-v2", "0-1-i", "0-2-i", "1-0-bar", "1-0-stem", "2-0-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2", "4-1-i"],
+    "solutions": [
+      ["0-0-v1", "0-0-v2", "0-1-i", "1-0-bar", "1-0-stem", "2-0-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2", "4-1-i", "4-2-i"]
+    ]
+  },
+  {
+    "id": "roman-5",
+    "category": "roman",
+    "prompt": "Oprav rovnosť s rímskymi číslami presunutím zápalky.",
+    "hint": "Zmeň plus na mínus a použi uvoľnenú zápalku vo výsledku.",
+    "slots": [
+      {"id": "0-0-i", "x": 16, "y": 50, "angle": 90},
+      {"id": "0-1-x1", "x": 24.5, "y": 50, "angle": 45},
+      {"id": "0-1-x2", "x": 24.5, "y": 50, "angle": 135},
+      {"id": "1-0-bar", "x": 33, "y": 50, "angle": 0},
+      {"id": "1-0-stem", "x": 33, "y": 50, "angle": 90},
+      {"id": "2-0-i", "x": 41.5, "y": 50, "angle": 90},
+      {"id": "3-0-top", "x": 50, "y": 48, "angle": 0},
+      {"id": "3-0-bottom", "x": 50, "y": 52, "angle": 0},
+      {"id": "4-0-v1", "x": 56.5, "y": 50, "angle": 65},
+      {"id": "4-0-v2", "x": 60.5, "y": 50, "angle": 115},
+      {"id": "4-1-i", "x": 67, "y": 50, "angle": 90},
+      {"id": "4-2-i", "x": 75.5, "y": 50, "angle": 90},
+      {"id": "4-3-i", "x": 84, "y": 50, "angle": 90}
+    ],
+    "initial": ["0-0-i", "0-1-x1", "0-1-x2", "1-0-bar", "1-0-stem", "2-0-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2", "4-1-i", "4-2-i"],
+    "solutions": [
+      ["0-0-i", "0-1-x1", "0-1-x2", "1-0-bar", "2-0-i", "3-0-top", "3-0-bottom", "4-0-v1", "4-0-v2", "4-1-i", "4-2-i", "4-3-i"]
+    ]
+  },
+  {
+    "id": "logic-1",
+    "category": "logic",
+    "prompt": "Vytvor zo zápaliek znak plus.",
+    "hint": "Druhú zápalku otoč a polož cez stred prvej.",
+    "slots": [
+      {"id": "fixed-0", "x": 50, "y": 50, "angle": 0},
+      {"id": "spare", "x": 70, "y": 63, "angle": 0},
+      {"id": "target", "x": 50, "y": 50, "angle": 90}
+    ],
+    "initial": ["fixed-0", "spare"],
+    "solutions": [
+      ["fixed-0", "target"]
+    ]
+  },
+  {
+    "id": "logic-2",
+    "category": "logic",
+    "prompt": "Vytvor zo zápaliek znak X.",
+    "hint": "Obe uhlopriečky majú rovnaký stred.",
+    "slots": [
+      {"id": "fixed-0", "x": 50, "y": 50, "angle": 45},
+      {"id": "spare", "x": 70, "y": 63, "angle": 0},
+      {"id": "target", "x": 50, "y": 50, "angle": 135}
+    ],
+    "initial": ["fixed-0", "spare"],
+    "solutions": [
+      ["fixed-0", "target"]
+    ]
+  },
+  {
+    "id": "logic-3",
+    "category": "logic",
+    "prompt": "Vytvor písmeno T.",
+    "hint": "Zvislá zápalka končí v strede vodorovnej.",
+    "slots": [
+      {"id": "fixed-0", "x": 50, "y": 45, "angle": 0},
+      {"id": "spare", "x": 70, "y": 63, "angle": 0},
+      {"id": "target", "x": 50, "y": 50, "angle": 90}
+    ],
+    "initial": ["fixed-0", "spare"],
+    "solutions": [
+      ["fixed-0", "target"]
+    ]
+  },
+  {
+    "id": "logic-4",
+    "category": "logic",
+    "prompt": "Uzavri otvorený štvorec.",
+    "hint": "Chýba dolná strana.",
+    "slots": [
+      {"id": "fixed-0", "x": 50, "y": 45, "angle": 0},
+      {"id": "fixed-1", "x": 45, "y": 50, "angle": 90},
+      {"id": "fixed-2", "x": 55, "y": 50, "angle": 90},
+      {"id": "spare", "x": 70, "y": 63, "angle": 0},
+      {"id": "target", "x": 50, "y": 55, "angle": 0}
+    ],
+    "initial": ["fixed-0", "fixed-1", "fixed-2", "spare"],
+    "solutions": [
+      ["fixed-0", "fixed-1", "fixed-2", "target"]
+    ]
+  },
+  {
+    "id": "logic-5",
+    "category": "logic",
+    "prompt": "Vytvor znak rovnosti.",
+    "hint": "Druhá zápalka má byť rovnobežná tesne pod prvou.",
+    "slots": [
+      {"id": "fixed-0", "x": 50, "y": 48, "angle": 0},
+      {"id": "spare", "x": 70, "y": 63, "angle": 0},
+      {"id": "target", "x": 50, "y": 52, "angle": 0}
+    ],
+    "initial": ["fixed-0", "spare"],
+    "solutions": [
+      ["fixed-0", "target"]
+    ]
+  }
+]

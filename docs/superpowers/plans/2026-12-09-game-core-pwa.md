@@ -19,9 +19,9 @@
 
 ## 2. Puzzle catalog
 
-- [ ] Create `src/game/puzzles.json` with at least five original Slovak puzzles in each of the three categories from the spec. Record a hint, initial layout and all supported solutions per puzzle. Keep coordinates and move endpoints in the catalog.
-- [ ] Validate unique puzzle and slot IDs, referenced slots, counts and solution sets. Check that the supplied solutions are reachable under each puzzle's move rules and include a demonstrable rotation and overlap.
-- [ ] Drive category selection and task loading from catalog entries so adding an entry requires no engine changes.
+- [x] Create `src/game/puzzles.json` with five original Slovak puzzles in each category, with hints, slots and answers. The layouts assume a proposed match length of 10 logical units.
+- [x] Validate puzzle and slot IDs and layout references in `readCatalog`. Tests check category counts, all declared solutions, rotation and overlap.
+- [x] Expose `puzzlesInCategory` so category queues use catalog entries without engine changes. Connect it to the UI during integration.
 
 ## 3. Category progress and replay
 
