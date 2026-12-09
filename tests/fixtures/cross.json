@@ -1,0 +1,17 @@
+{
+  "id": "test-cross",
+  "category": "logic",
+  "prompt": "Presuň jednu zápalku tak, aby sa obe pretínali v strede.",
+  "hint": "Otoč voľnú zápalku a polož ju cez druhú.",
+  "slots": [
+    { "id": "cross-horizontal", "x": 50, "y": 50, "angle": 0 },
+    { "id": "cross-vertical", "x": 50, "y": 50, "angle": 90 },
+    { "id": "cross-diagonal", "x": 50, "y": 50, "angle": 45 },
+    { "id": "spare", "x": 75, "y": 75, "angle": 0 }
+  ],
+  "initial": ["cross-horizontal", "spare"],
+  "solutions": [
+    ["cross-horizontal", "cross-vertical"],
+    ["cross-diagonal", "cross-horizontal"]
+  ]
+}
