@@ -33,15 +33,17 @@
 ## 4. React and board integration
 
 - [x] Add the React adapter and the two-step placement contract. Lock game actions until `finish()`, and persist once when the animation calls `place()`.
+- [x] Wire category, hint, solution, reset and completion actions in the integration screen. Use slot selectors until the final board is available.
 - [ ] Integrate the adapter with the board developer's camera, hand and visual controls. Verify that accepted moves can be animated live and exported after reload.
 
 ## 5. Mobile gestures
 
-- [ ] Implement left tilt to show the solution and two short shakes to reset. Use a user-triggered permission request where required. Bound repeated triggers with a cooldown and ignore gestures while placement is in progress.
+- [x] Implement left tilt to show the solution and two short shakes to reset. Request permissions from an explicit button and ignore gestures while placement is in progress. Automated tests cover detector timing and permissions.
 - [ ] Verify on Android Chrome and iPhone Safari. Controls remain available when permission is denied or sensors are unavailable.
 
 ## 6. PWA and delivery
 
-- [ ] Add the web manifest and versioned offline cache. Cache the production shell and required local assets, use paths that work in the school subdirectory, and test installation and offline restart after the first online visit.
+- [x] Add the web manifest and versioned offline cache. The nested-scope test checks the shell and resources. The production integration screen reopened in Chromium after the local server stopped, restored a solved puzzle and advanced offline.
+- [ ] Verify installation and offline restart on actual target devices. Replace provisional icons with the final board assets.
 - [ ] Integrate core first, then reconcile the board branch. Run the required Chrome, Firefox and mobile checks, HTML/CSS validation and the joint replay and print scenarios from the spec.
 - [ ] Document launch, deployment and AI use. Prepare `ZZ_priezvisko.zip` with the built site, README, AI_PROMPTS.md and separate sources plus lockfile. Verify the HTTPS school URL before submission.

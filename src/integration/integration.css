@@ -1,0 +1,41 @@
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+nav, .actions, fieldset {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+fieldset {
+  margin-block-start: 1rem;
+  min-inline-size: 0;
+}
+
+button, select {
+  font: inherit;
+}
+
+select {
+  display: block;
+  max-inline-size: 100%;
+}
+
+[aria-pressed="true"] {
+  font-weight: bold;
+}
+
+.board {
+  display: block;
+  inline-size: min(100%, 28rem);
+  background: #f5ebd9;
+}
