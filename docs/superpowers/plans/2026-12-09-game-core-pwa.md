@@ -25,8 +25,9 @@
 
 ## 3. Category progress and replay
 
-- [ ] Add a session module with an independent shuffled queue for each category. Finish a cycle before repeating tasks and resume the selected puzzle on return.
-- [ ] Persist a versioned snapshot in localStorage. Store remaining puzzle IDs and accepted moves. Restore layouts by replaying valid moves from the initial layout; handle corrupt or obsolete snapshots safely.
+- [x] Add an independent shuffled queue per category. Advance after solving the current puzzle, finish each cycle before repeating, and resume the current attempt when returning to a category.
+- [x] Add versioned storage functions compatible with localStorage, with replay and validation. Connect them to browser storage in the React integration.
+- [x] Add `resetCurrent` to clear the active attempt's history while preserving category progress.
 - [ ] Expose reset, hint and solution actions. Reset starts an empty move history. Hint and solution viewing leave the attempt unchanged. Pass the original layout and accepted moves to the board's replay integration.
 
 ## 4. React and board integration
