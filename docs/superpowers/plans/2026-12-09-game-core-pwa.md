@@ -46,4 +46,5 @@
 - [x] Add the web manifest and versioned offline cache. The nested-scope test checks the shell and resources. The production integration screen reopened in Chromium after the local server stopped, restored a solved puzzle and advanced offline.
 - [ ] Verify installation and offline restart on actual target devices. Replace provisional icons with the final board assets.
 - [ ] Integrate core first, then reconcile the board branch. Run the required Chrome, Firefox and mobile checks, HTML/CSS validation and the joint replay and print scenarios from the spec.
-- [ ] Document launch, deployment and AI use. Prepare `ZZ_priezvisko.zip` with the built site, README, AI_PROMPTS.md and separate sources plus lockfile. Verify the HTTPS school URL before submission.
+- [x] Document launch, deployment, AI use and the game-core handoff in README and the developer guide.
+- [ ] Prepare `ZZ_priezvisko.zip` with the integrated site, README, AI_PROMPTS.md and separate sources plus lockfile. Verify the HTTPS school URL before submission.
