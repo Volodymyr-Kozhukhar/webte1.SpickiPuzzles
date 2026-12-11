@@ -76,17 +76,21 @@ export function subscribeToGestures(
   let gravity: Vector | undefined;
   let lastAction = -Infinity;
 
-  function clearPending() {
+  function clearGestureProgress() {
     tiltArmed = false;
     tiltSince = undefined;
-    shakeArmed = true;
     firstShake = undefined;
+  }
+
+  function clearPending() {
+    clearGestureProgress();
+    shakeArmed = true;
     gravity = undefined;
   }
 
   function canRead(): boolean {
     if (!target.document.hidden && (handlers.isEnabled?.() ?? true)) return true;
-    clearPending();
+    clearGestureProgress();
     return false;
   }
 
@@ -152,7 +156,8 @@ export function subscribeToGestures(
   if (permission.orientation) target.addEventListener("deviceorientation", onOrientation);
   if (permission.motion) target.addEventListener("devicemotion", onMotion);
   if (permission.orientation || permission.motion) target.document.addEventListener("visibilitychange", clearPending);
-  const unsubscribe = handlers.subscribeToContextChange?.(clearPending);
+  // Keep the release latch across a context change so a single peak stays a single shake.
+  const unsubscribe = handlers.subscribeToContextChange?.(clearGestureProgress);
   return () => {
     unsubscribe?.();
     if (permission.orientation) target.removeEventListener("deviceorientation", onOrientation);

@@ -181,6 +181,23 @@ test("shakes do not span a placement even when the sensors are silent during it"
   assert.deepEqual(game.getSnapshot().attempt.history, [move]);
 });
 
+test("a continued shake peak is ignored after switching categories", (t) => {
+  const game = createGame([puzzle, { ...puzzle, id: "roman-cross", category: "roman" }]);
+  game.select("logic");
+  placeMatch(game);
+  game.select("roman");
+  const shake = monitorGame(t, game);
+  shake(0, 20);
+  game.select("logic");
+  shake(25, 20);
+  shake(55, 0);
+  shake(250, 20);
+  assert.deepEqual(game.getSnapshot().attempt.history, [move]);
+  shake(325, 0);
+  shake(500, 20);
+  assert.deepEqual(game.getSnapshot().attempt.history, []);
+});
+
 test("permissions handle ordinary support, denial, rejection and insecure origins", async () => {
   const host = createHost();
   const requested = [];
