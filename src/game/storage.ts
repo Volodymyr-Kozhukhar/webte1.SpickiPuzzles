@@ -52,7 +52,9 @@ function restoreCategory(puzzles: readonly Puzzle[], category: Category, value: 
   return { attempt, remaining: [...remaining] };
 }
 
-export function loadSession(storage: Pick<Storage, "getItem">, puzzles: readonly Puzzle[]): GameSession {
+export function loadSession(
+  storage: Pick<Storage, "getItem">, puzzles: readonly Puzzle[], fallback = createSession(),
+): GameSession {
   try {
     const raw = storage.getItem(storageKey);
     if (raw === null) return createSession();
@@ -67,6 +69,6 @@ export function loadSession(storage: Pick<Storage, "getItem">, puzzles: readonly
     const category = categories.find(item => item === saved.category && progress[item]) ?? null;
     return { category, progress };
   } catch {
-    return createSession();
+    return fallback;
   }
 }

@@ -64,3 +64,39 @@ test("only committed progress persists between page loads, and views preserve th
   assert.deepEqual(reloaded.getSnapshot().attempt.history, []);
   assert.equal(reloaded.getSnapshot().view, null);
 });
+
+test("a stale tab can select another category without overwriting saved moves", () => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const puzzles = [puzzle, { ...puzzle, id: "roman-cross", category: "roman" }];
+  const first = createGame(puzzles, storage);
+  const second = createGame(puzzles, storage);
+  first.select("logic");
+  const placement = first.beginMove(move);
+  placement.place();
+  placement.finish();
+
+  assert.equal(second.select("roman"), true);
+  assert.equal(second.select("logic"), true);
+  assert.deepEqual(second.getSnapshot().attempt.history, [move]);
+
+  const reloaded = createGame(puzzles, storage);
+  assert.deepEqual(reloaded.getSnapshot().attempt.history, [move]);
+});
+
+test("a stale placement cannot overwrite moves saved by a second tab", () => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const first = createGame([puzzle], storage);
+  first.select("logic");
+  const second = createGame([puzzle], storage);
+  const stale = first.beginMove(move);
+  const otherMove = { from: "spare", to: "cross-diagonal" };
+  const fresh = second.beginMove(otherMove);
+  assert.equal(fresh.place(), true);
+  fresh.finish();
+  assert.equal(stale.place(), false);
+  stale.finish();
+  assert.deepEqual(first.getSnapshot().attempt.history, [otherMove]);
+  assert.deepEqual(createGame([puzzle], storage).getSnapshot().attempt.history, [otherMove]);
+});

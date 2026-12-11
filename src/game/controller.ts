@@ -1,3 +1,4 @@
+import { categories } from "./catalog.ts";
 import { canMove, isSolved } from "./engine.ts";
 import { createSession, currentAttempt, currentPuzzle, nextPuzzle, playMove, resetCurrent, selectCategory } from "./session.ts";
 import type { GameSession } from "./session.ts";
@@ -26,6 +27,7 @@ export function createGame(
   storage?: Pick<Storage, "getItem" | "setItem">,
 ) {
   let session = storage ? loadSession(storage, puzzles) : createSession();
+  let savedSession = session;
   let storageAvailable = Boolean(storage);
   let view: Panel = null;
   let pending: { move: Move; placed: boolean } | null = null;
@@ -52,13 +54,50 @@ export function createGame(
     listeners.forEach(listener => listener());
   }
 
-  function updateSession(next: GameSession): boolean {
+  function refreshProgress(): Category[] {
+    if (!storage) return [];
+    const saved = loadSession(storage, puzzles, savedSession);
+    const updated = categories.filter(category =>
+      JSON.stringify(saved.progress[category]) !== JSON.stringify(savedSession.progress[category])
+    );
+    if (updated.length) {
+      const progress = { ...session.progress };
+      for (const category of updated) {
+        const latest = saved.progress[category];
+        if (latest) progress[category] = latest;
+        else delete progress[category];
+      }
+      session = { ...session, progress };
+    }
+    savedSession = saved;
+    return updated;
+  }
+
+  function commitSession(next: GameSession): boolean {
     if (session === next) return false;
     session = next;
     view = null;
-    if (storage) storageAvailable = saveSession(storage, session);
+    if (storage) {
+      storageAvailable = saveSession(storage, session);
+      if (storageAvailable) savedSession = session;
+    }
     publish();
     return true;
+  }
+
+  function updateSession(next: GameSession): boolean {
+    const category = next.category;
+    if (!category || session === next) return false;
+    // A move based on stale progress must not replace a newer attempt.
+    if (refreshProgress().includes(category)) {
+      view = null;
+      publish();
+      return false;
+    }
+    return commitSession({
+      category,
+      progress: { ...session.progress, [category]: next.progress[category] },
+    });
   }
 
   function setView(next: Panel): boolean {
@@ -100,8 +139,11 @@ export function createGame(
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    select: (category: Category) => !pending && category !== session.category
-      && updateSession(selectCategory(puzzles, session, category)),
+    select(category: Category) {
+      if (pending || category === session.category) return false;
+      refreshProgress();
+      return commitSession(selectCategory(puzzles, session, category));
+    },
     next: () => !pending && updateSession(nextPuzzle(puzzles, session)),
     reset: () => !pending && updateSession(resetCurrent(puzzles, session)),
     showHint: () => setView("hint"),
