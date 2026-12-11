@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { GameController } from "../game/controller";
-import { requestGesturePermission, subscribeToGestures } from "../game/gestures";
+import { requestGesturePermission } from "../game/gestures";
 import type { GesturePermission } from "../game/gestures";
+import { subscribeToGameGestures } from "../game/gameGestures";
 
 export function GestureControl({ game }: { game: GameController }) {
   const [permission, setPermission] = useState<GesturePermission | null>(null);
@@ -10,14 +11,7 @@ export function GestureControl({ game }: { game: GameController }) {
 
   useEffect(() => {
     if (!permission) return;
-    return subscribeToGestures(permission, {
-      onShowSolution: game.showSolution,
-      onReset: game.reset,
-      isEnabled: () => {
-        const state = game.getSnapshot();
-        return Boolean(state.puzzle && !state.locked);
-      },
-    });
+    return subscribeToGameGestures(game, permission);
   }, [game, permission]);
 
   async function enable() {

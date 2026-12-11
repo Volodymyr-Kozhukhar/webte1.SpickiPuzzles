@@ -7,6 +7,7 @@ type GestureHandlers = {
   onShowSolution: () => void;
   onReset: () => void;
   isEnabled?: () => boolean;
+  subscribeToContextChange?: (clear: () => void) => () => void;
 };
 
 type BrowserWindow = Window & typeof globalThis;
@@ -151,7 +152,9 @@ export function subscribeToGestures(
   if (permission.orientation) target.addEventListener("deviceorientation", onOrientation);
   if (permission.motion) target.addEventListener("devicemotion", onMotion);
   if (permission.orientation || permission.motion) target.document.addEventListener("visibilitychange", clearPending);
+  const unsubscribe = handlers.subscribeToContextChange?.(clearPending);
   return () => {
+    unsubscribe?.();
     if (permission.orientation) target.removeEventListener("deviceorientation", onOrientation);
     if (permission.motion) target.removeEventListener("devicemotion", onMotion);
     target.document.removeEventListener("visibilitychange", clearPending);

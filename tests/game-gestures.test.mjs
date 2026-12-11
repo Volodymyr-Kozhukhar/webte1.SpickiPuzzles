@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { createGame } from "../src/game/controller.ts";
+import { subscribeToGameGestures } from "../src/game/gameGestures.ts";
 import { requestGesturePermission, subscribeToGestures } from "../src/game/gestures.ts";
 
 function createHost() {
@@ -132,6 +135,50 @@ test("pausing controls or hiding the page clears a partial shake", () => {
   motion(450, 0);
   motion(650, 20);
   assert.deepEqual(actions, ["reset"]);
+});
+
+const puzzle = JSON.parse(readFileSync(new URL("./fixtures/cross.json", import.meta.url), "utf8"));
+const move = { from: "spare", to: "cross-vertical" };
+
+function placeMatch(game) {
+  const placement = game.beginMove(move);
+  assert.ok(placement);
+  assert.equal(placement.place(), true);
+  placement.finish();
+}
+
+function monitorGame(t, game) {
+  const host = createHost();
+  t.after(subscribeToGameGestures(game, { orientation: false, motion: true }, host));
+  return (time, x) => sample(host, "devicemotion", time, { acceleration: { x, y: 0, z: 0 } });
+}
+
+test("shakes on opposite sides of a category change do not reset another attempt", (t) => {
+  const game = createGame([puzzle, { ...puzzle, id: "roman-cross", category: "roman" }]);
+  game.select("logic");
+  placeMatch(game);
+  game.select("roman");
+  const shake = monitorGame(t, game);
+  shake(0, 20);
+  game.select("logic");
+  shake(100, 0);
+  shake(250, 20);
+  assert.deepEqual(game.getSnapshot().attempt.history, [move]);
+
+  shake(350, 0);
+  shake(500, 20);
+  assert.deepEqual(game.getSnapshot().attempt.history, []);
+});
+
+test("shakes do not span a placement even when the sensors are silent during it", (t) => {
+  const game = createGame([puzzle]);
+  game.select("logic");
+  const shake = monitorGame(t, game);
+  shake(0, 20);
+  placeMatch(game);
+  shake(100, 0);
+  shake(250, 20);
+  assert.deepEqual(game.getSnapshot().attempt.history, [move]);
 });
 
 test("permissions handle ordinary support, denial, rejection and insecure origins", async () => {
