@@ -1,4 +1,5 @@
-import type { Attempt, Move, Puzzle } from "./types";
+import type { Attempt, Move, Puzzle, RecordedMove } from "./types";
+import { placementKey } from "./slotGeometry.ts";
 
 export function startAttempt(puzzle: Puzzle): Attempt {
   return {
@@ -9,15 +10,18 @@ export function startAttempt(puzzle: Puzzle): Attempt {
 }
 
 export function canMove(puzzle: Puzzle, attempt: Attempt, move: Move): boolean {
-  if (attempt.puzzleId !== puzzle.id || move.from === move.to) return false;
+  if (attempt.puzzleId !== puzzle.id || move.from === move.to || !attempt.occupied.includes(move.from)) return false;
 
-  // Occupancy uses slot IDs so two matches can cross at the same center.
-  return attempt.occupied.includes(move.from)
-    && !attempt.occupied.includes(move.to)
-    && puzzle.slots.some((slot) => slot.id === move.to);
+  const target = puzzle.slots.find(slot => slot.id === move.to);
+  if (!target) return false;
+  const position = placementKey(target);
+
+  // Opposite heads share a position, while intersecting matches use different axes.
+  return !puzzle.slots.some(slot => slot.id !== move.from && attempt.occupied.includes(slot.id)
+    && placementKey(slot) === position);
 }
 
-export function commitMove(puzzle: Puzzle, attempt: Attempt, move: Move): Attempt | null {
+export function commitMove(puzzle: Puzzle, attempt: Attempt, move: RecordedMove): Attempt | null {
   if (!canMove(puzzle, attempt, move)) return null;
 
   return {
@@ -30,10 +34,12 @@ export function commitMove(puzzle: Puzzle, attempt: Attempt, move: Move): Attemp
 export function isSolved(puzzle: Puzzle, attempt: Attempt): boolean {
   if (attempt.puzzleId !== puzzle.id) return false;
 
-  const occupied = new Set(attempt.occupied);
+  const positions = new Map(puzzle.slots.map(slot => [slot.id, placementKey(slot)]));
+  const occupied = new Set(attempt.occupied.map(id => positions.get(id)));
+  if (occupied.has(undefined) || occupied.size !== attempt.occupied.length) return false;
+
   return puzzle.solutions.some((solution) =>
     solution.length === attempt.occupied.length
-    && occupied.size === solution.length
-    && solution.every((id) => occupied.has(id))
+    && solution.every(id => occupied.has(positions.get(id)))
   );
 }

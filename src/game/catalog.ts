@@ -1,4 +1,5 @@
 import type { Category, Puzzle, Slot } from "./types";
+import { orientationKey, placementKey } from "./slotGeometry.ts";
 
 export const categories: readonly Category[] = ["numeric", "roman", "logic"];
 
@@ -20,9 +21,31 @@ function isSlot(value: unknown): value is Slot {
     && inRange(value.angle, 0, 359.999999);
 }
 
-function isLayout(value: unknown, slots: ReadonlySet<string>): value is string[] {
-  return Array.isArray(value) && value.length > 0 && new Set(value).size === value.length
-    && value.every(id => typeof id === "string" && slots.has(id));
+function isLayout(value: unknown, slots: ReadonlyMap<string, Slot>): value is string[] {
+  if (!Array.isArray(value) || !value.length) return false;
+  const positions = new Set<string>();
+  for (const id of value) {
+    const slot = typeof id === "string" ? slots.get(id) : undefined;
+    if (!slot) return false;
+    positions.add(placementKey(slot));
+  }
+  return positions.size === value.length;
+}
+
+function withReversedSlots(slots: readonly Slot[], slotIds: ReadonlyMap<string, Slot>): Slot[] {
+  const expanded = [...slots];
+  const ids = new Set(slotIds.keys());
+  const poses = new Set(slots.map(orientationKey));
+  for (const slot of slots) {
+    const reversed = { ...slot, id: `${slot.id}:reverse`, angle: (slot.angle + 180) % 360 };
+    const pose = orientationKey(reversed);
+    if (poses.has(pose)) continue;
+    while (ids.has(reversed.id)) reversed.id += ":reverse";
+    ids.add(reversed.id);
+    poses.add(pose);
+    expanded.push(reversed);
+  }
+  return expanded;
 }
 
 export function readCatalog(data: unknown): Puzzle[] {
@@ -39,14 +62,14 @@ export function readCatalog(data: unknown): Puzzle[] {
       throw new Error(`Invalid puzzle: ${label}`);
     }
 
-    const slotIds = new Set(slots.map(slot => slot.id));
-    if (slotIds.size !== slots.length || !isLayout(initial, slotIds)
+    const slotsById = new Map(slots.map(slot => [slot.id, slot]));
+    if (slotsById.size !== slots.length || !isLayout(initial, slotsById)
       || !Array.isArray(solutions) || !solutions.length
-      || !solutions.every(solution => isLayout(solution, slotIds) && solution.length === initial.length)) {
+      || !solutions.every(solution => isLayout(solution, slotsById) && solution.length === initial.length)) {
       throw new Error(`Invalid layout: ${label}`);
     }
     ids.add(id);
-    return { id, category, prompt, hint, slots, initial, solutions };
+    return { id, category, prompt, hint, slots: withReversedSlots(slots, slotsById), initial, solutions };
   });
 }
 
