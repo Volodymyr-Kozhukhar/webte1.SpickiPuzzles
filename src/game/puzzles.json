@@ -66,7 +66,7 @@
     "id": "numeric-3",
     "category": "numeric",
     "prompt": "Presuň zápalku tak, aby platila rovnosť.",
-    "hint": "Pozri sa na dolnú polovicu číslice na pravej strane.",
+    "hint": "Pozri sa na hornú polovicu číslice na pravej strane.",
     "slots": [
       {"id": "0a", "x": 14, "y": 40, "angle": 0},
       {"id": "0b", "x": 19, "y": 45, "angle": 90},
