@@ -1,8 +1,14 @@
 import { puzzlesInCategory } from "./catalog.ts";
 import { commitMove, isSolved, startAttempt } from "./engine.ts";
-import type { Attempt, Category, Move, Puzzle } from "./types";
+import type { Attempt, Category, Puzzle, RecordedMove } from "./types";
 
-export type CategoryProgress = { attempt: Attempt; remaining: readonly string[] };
+export type CategoryProgress = {
+  attempt: Attempt;
+  remaining: readonly string[];
+  previous: readonly Attempt[];
+  forward: readonly Attempt[];
+  solvedPuzzleIds: readonly string[];
+};
 
 export type GameSession = {
   category: Category | null;
@@ -39,44 +45,103 @@ function withProgress(session: GameSession, category: Category, progress: Catego
   return { category, progress: { ...session.progress, [category]: progress } };
 }
 
-function openFirst(session: GameSession, category: Category, available: readonly Puzzle[], order: readonly string[]): GameSession {
-  const puzzle = available.find(item => item.id === order[0]);
-  return puzzle
-    ? withProgress(session, category, { attempt: startAttempt(puzzle), remaining: order.slice(1) })
-    : session;
+function clearUnfinished(puzzles: readonly Puzzle[], progress: CategoryProgress): CategoryProgress {
+  function clear(attempt: Attempt): Attempt {
+    const puzzle = puzzles.find(item => item.id === attempt.puzzleId);
+    return attempt.history.length && puzzle && !isSolved(puzzle, attempt) ? startAttempt(puzzle) : attempt;
+  }
+
+  return {
+    ...progress,
+    attempt: clear(progress.attempt),
+    previous: progress.previous.map(clear),
+    forward: progress.forward.map(clear),
+  };
 }
 
 export function selectCategory(
   puzzles: readonly Puzzle[], session: GameSession, category: Category, random = Math.random,
 ): GameSession {
-  if (session.progress[category]) return { ...session, category };
+  if (session.category === category) return session;
 
-  const available = puzzlesInCategory(puzzles, category);
-  return openFirst(session, category, available, randomOrder(available, random));
+  let destination = session.progress[category];
+  if (!destination) {
+    const available = puzzlesInCategory(puzzles, category);
+    const order = randomOrder(available, random);
+    const puzzle = available.find(item => item.id === order[0]);
+    if (!puzzle) return session;
+    destination = { attempt: startAttempt(puzzle), remaining: order.slice(1), previous: [], forward: [], solvedPuzzleIds: [] };
+  }
+
+  const origin = activeProgress(session);
+  const progress = { ...session.progress, [category]: destination };
+  if (session.category && origin) progress[session.category] = clearUnfinished(puzzles, origin);
+  return { category, progress };
+}
+
+export function canGoPrevious(session: GameSession): boolean {
+  return Boolean(activeProgress(session)?.previous.length);
+}
+
+export function canGoNext(puzzles: readonly Puzzle[], session: GameSession): boolean {
+  const progress = activeProgress(session);
+  const puzzle = currentPuzzle(puzzles, session);
+  return Boolean(progress && puzzle && (progress.solvedPuzzleIds.includes(puzzle.id) || isSolved(puzzle, progress.attempt)));
+}
+
+export function previousPuzzle(session: GameSession): GameSession {
+  const category = session.category;
+  const progress = activeProgress(session);
+  const previous = progress?.previous.at(-1);
+  if (!category || !progress || !previous) return session;
+
+  return withProgress(session, category, {
+    ...progress,
+    attempt: previous,
+    previous: progress.previous.slice(0, -1),
+    forward: [progress.attempt, ...progress.forward],
+  });
 }
 
 export function nextPuzzle(puzzles: readonly Puzzle[], session: GameSession, random = Math.random): GameSession {
   const category = session.category;
   const progress = activeProgress(session);
-  const puzzle = currentPuzzle(puzzles, session);
-  if (!category || !progress || !puzzle || !isSolved(puzzle, progress.attempt)) return session;
+  if (!category || !progress || !canGoNext(puzzles, session)) return session;
+
+  const previous = [...progress.previous, progress.attempt];
+  const forward = progress.forward[0];
+  if (forward) {
+    return withProgress(session, category, { ...progress, attempt: forward, previous, forward: progress.forward.slice(1) });
+  }
 
   const available = puzzlesInCategory(puzzles, category);
   const order = progress.remaining.length ? progress.remaining : randomOrder(available, random);
   // Avoid repeating the last puzzle at the boundary between two cycles.
-  const nextOrder = order[0] === puzzle.id && order.length > 1
+  const nextOrder = order[0] === progress.attempt.puzzleId && order.length > 1
     ? [...order.slice(1), order[0]]
     : order;
-  return openFirst(session, category, available, nextOrder);
+  const next = available.find(item => item.id === nextOrder[0]);
+  if (!next) return session;
+
+  return withProgress(session, category, {
+    ...progress,
+    attempt: startAttempt(next),
+    remaining: nextOrder.slice(1),
+    previous: previous.filter(attempt => attempt.puzzleId !== next.id),
+  });
 }
 
-export function playMove(puzzles: readonly Puzzle[], session: GameSession, move: Move): GameSession {
+export function playMove(puzzles: readonly Puzzle[], session: GameSession, move: RecordedMove): GameSession {
   const progress = activeProgress(session);
   const puzzle = currentPuzzle(puzzles, session);
   if (!progress || !puzzle || isSolved(puzzle, progress.attempt)) return session;
 
   const attempt = commitMove(puzzle, progress.attempt, move);
-  return attempt ? withProgress(session, puzzle.category, { ...progress, attempt }) : session;
+  if (!attempt) return session;
+  const solvedPuzzleIds = !progress.solvedPuzzleIds.includes(puzzle.id) && isSolved(puzzle, attempt)
+    ? [...progress.solvedPuzzleIds, puzzle.id]
+    : progress.solvedPuzzleIds;
+  return withProgress(session, puzzle.category, { ...progress, attempt, solvedPuzzleIds });
 }
 
 export function resetCurrent(puzzles: readonly Puzzle[], session: GameSession): GameSession {
