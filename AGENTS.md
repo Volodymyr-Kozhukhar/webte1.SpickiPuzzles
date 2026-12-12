@@ -13,21 +13,25 @@ This is the final WEBTE1 project for the winter semester of 2026/2027. Two devel
 7. Let the player create a video of the attempt. Generate the video on demand from accepted moves, including those made before a reload. The player can watch and download the file. Keep solution viewing separate. Showing solutions as videos is optional.
 8. Provide a clear interface with the game title and a favicon. Include a game description and instructions that cover controls and phone gestures. The print view shows the instructions without the board or menu.
 
-## Camera, board, and move animation
+## 2D board and match movement
 
 The project team added these requirements.
 
-- The start screen shows a 3D table from a perspective camera. When the player goes to the puzzles, the camera smoothly moves down and rotates to a top-down view. The whole board and its matches must be visible at the end. Enable board input after the transition finishes.
+- Display the active puzzle on a responsive 2D board. Keep the whole board and all matches visible during play.
 - While the player drags a match by mouse or touch, a translucent preview follows the pointer. The match stays in its original slot. The preview shows the proposed position and angle. Snap to the closest valid free slot with a suitable angle.
+- Each press of Shift rotates the selected match preview 90° clockwise. Left Arrow or A rotates 45° counterclockwise. Right Arrow, D, or Space rotates 45° clockwise. Holding a 45° rotation key repeats the turn.
+- Mark free positions while dragging, including all seven segments of each Arabic digit and the alternative positions in Roman numeral and logic puzzles. A position accepts both head directions and holds one match. Positions at the same center can cross when their axes differ.
 - If the player drops outside a valid position or cancels the drag, remove the preview and leave the match in its original slot.
-- On a valid drop, remove the preview. A hand enters from off-screen, picks up the original match, carries it above the table, rotates it if needed, places it in the target slot, and exits the frame. The game module commits the move once at placement. It then checks the solution and saves progress. Block the next move until the hand finishes.
-- Use one shared match and hand animation for live play and video replay. Record only accepted transfers. Reset starts a new attempt with a new history. Viewing a hint or solution preserves the layout and history.
+- On a valid drop, remove the preview and animate the match directly from its source slot to its target slot, rotating it if needed. The game module commits the move once the match reaches the target slot. It then checks the solution and saves progress. Block new moves until the transfer finishes.
+- Use the same match animation for live play and video replay. Record only accepted transfers. Reset starts a new attempt with a new history. Viewing a hint or solution preserves the layout and history.
+- Store the pickup, path, and rotation of each accepted mouse or touch drag along with the transfer. Make **Pozrieť video** available for a nonempty attempt and show it beside **Ďalšia úloha** after success. Generate a playable, downloadable file from the saved attempt on demand.
+- Switching categories clears unfinished attempts in the category being left. Returning restores the category's current puzzle and queue. **Predchádzajúca úloha** reopens the previous visited puzzle in the current category. A puzzle solved at least once remains eligible for **Ďalšia úloha** after an attempt reset.
 
 ## Two development branches
 
 - Start both branches from the same initial commit on `main`. Agree on the puzzle, slot, and move types and exercise them with one test puzzle. Represent a match position by its slot ID and a move by its source and target slot IDs. The game module checks occupancy, move validity, and the final layout. The interface owns the visual position during a transfer.
 - `codex/game-core-pwa`, developer 1. Own game rules, the catalog, progress and move history, mobile sensors, the PWA, and release. Prepare offline launch after the first visit and publish over HTTPS.
-- `codex/board-ui-video`, developer 2. Own the visual design, 3D scene, camera, hand, board, input, help screen, print view, video, title, and icons.
+- `codex/board-ui-video`, developer 2. Own the visual design, 2D board, match animation, input, help screen, print view, video, title, and icons.
 - Coordinate shared contract changes with both developers. Merge the game module first. Then update the interface branch from `main` and test the integration. Each developer keeps their Codex prompts for the shared log.
 - Early in development, check gestures and video export on real phones. Before submission, test desktop Chrome and Firefox, Android Chrome, and iPhone Safari. Cover valid and cancelled drops, overlap, attempt restore, category changes, the end of a shuffled cycle, installation and offline launch, printing, and playback of the downloaded video.
 
