@@ -1,9 +1,11 @@
 import { categories } from "./catalog.ts";
 import { canMove, isSolved } from "./engine.ts";
-import { createSession, currentAttempt, currentPuzzle, nextPuzzle, playMove, resetCurrent, selectCategory } from "./session.ts";
+import { canGoNext, canGoPrevious, createSession, currentAttempt, currentPuzzle, nextPuzzle, playMove, previousPuzzle,
+  resetCurrent, selectCategory } from "./session.ts";
 import type { GameSession } from "./session.ts";
 import { loadSession, saveSession } from "./storage.ts";
-import type { Attempt, Category, Move, Puzzle } from "./types.ts";
+import { readDragSamples } from "./replayData.ts";
+import type { Attempt, Category, Move, Puzzle, RecordedMove } from "./types.ts";
 
 type Panel = "hint" | "solution" | null;
 
@@ -12,6 +14,8 @@ export type GameSnapshot = {
   puzzle: Puzzle | undefined;
   attempt: Attempt | undefined;
   solved: boolean;
+  canGoPrevious: boolean;
+  canGoNext: boolean;
   locked: boolean;
   view: Panel;
   storageAvailable: boolean;
@@ -30,7 +34,7 @@ export function createGame(
   let savedSession = session;
   let storageAvailable = Boolean(storage);
   let view: Panel = null;
-  let pending: { move: Move; placed: boolean } | null = null;
+  let pending: { move: RecordedMove; placed: boolean } | null = null;
   const listeners = new Set<() => void>();
 
   function readSnapshot(): GameSnapshot {
@@ -41,6 +45,8 @@ export function createGame(
       puzzle,
       attempt,
       solved: Boolean(puzzle && attempt && isSolved(puzzle, attempt)),
+      canGoPrevious: canGoPrevious(session),
+      canGoNext: canGoNext(puzzles, session),
       locked: pending !== null,
       view,
       storageAvailable,
@@ -112,9 +118,10 @@ export function createGame(
     return Boolean(!pending && !solved && view !== "solution" && puzzle && attempt && canMove(puzzle, attempt, move));
   }
 
-  function beginMove(move: Move): Placement | null {
+  function beginMove(move: RecordedMove): Placement | null {
     if (!canPreview(move)) return null;
-    const transfer = { move: { ...move }, placed: false };
+    const drag = readDragSamples(move.drag);
+    const transfer = { move: { from: move.from, to: move.to, ...(drag && { drag }) }, placed: false };
     pending = transfer;
     publish();
 
@@ -141,9 +148,17 @@ export function createGame(
     },
     select(category: Category) {
       if (pending || category === session.category) return false;
-      refreshProgress();
-      return commitSession(selectCategory(puzzles, session, category));
+      const origin = session.category;
+      const updated = refreshProgress();
+      const next = selectCategory(puzzles, session, category);
+      if (next === session) return false;
+      if (origin && updated.includes(origin)) {
+        // A category change in this tab must not discard newer work in another tab.
+        return commitSession({ ...next, progress: { ...next.progress, [origin]: session.progress[origin] } });
+      }
+      return commitSession(next);
     },
+    previous: () => !pending && updateSession(previousPuzzle(session)),
     next: () => !pending && updateSession(nextPuzzle(puzzles, session)),
     reset: () => !pending && updateSession(resetCurrent(puzzles, session)),
     showHint: () => setView("hint"),

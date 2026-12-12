@@ -4,7 +4,7 @@
 
 **Goal:** Deliver game rules, original Slovak puzzles, persistence, mobile gestures and an offline build on `codex/game-core-pwa`.
 
-**Architecture:** A pure TypeScript core owns accepted moves and their results. A React integration layer passes state and actions to the board. The board owns previews, hand animation and video.
+**Architecture:** A pure TypeScript core owns accepted moves and their results. A React integration layer passes state and actions to the 2D board. The board owns previews, match animation and video.
 
 **Tech stack:** React, TypeScript, Vite, Web Storage, browser motion events and a service worker.
 
@@ -34,7 +34,7 @@
 
 - [x] Add the React adapter and the two-step placement contract. Lock game actions until `finish()`, and persist once when the animation calls `place()`.
 - [x] Wire category, hint, solution, reset and completion actions in the integration screen. Use slot selectors until the final board is available.
-- [ ] Integrate the adapter with the board developer's camera, hand and visual controls. Verify that accepted moves can be animated live and exported after reload.
+- [ ] Integrate the adapter with the 2D board and its controls. Verify that accepted moves use the same match animation live and in video exports after reload.
 
 ## 5. Mobile gestures
 

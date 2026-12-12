@@ -1,5 +1,24 @@
 # AI prompt log
 
+## Attempt video
+- Record each attempt from the first move until it is solved, reset, or replaced. Include the player's pickup, drag path, and rotation. After solving, show a watch button next to the next-puzzle button and let the player download the video.
+- Add regression tests for the video export, saved attempt recordings, and the player's navigation, hint, and solution controls.
+
+
+## Regression tests
+- Cover the new behavior with regression tests. Verify mouse and touch dragging, preview snapping, valid and cancelled drops, every rotation shortcut and its repeat behavior, placement guides, both head directions, single-match occupancy, and crossing matches. Verify that both X layouts and all newly identified solutions are accepted, and that invalid layouts are rejected.
+
+
+## Alternative puzzle solutions
+- Accept a correctly formed X centered at either match’s starting location. Audit the rest of the puzzle catalog for valid layouts that the game currently rejects, and add every verified solution that satisfies the puzzle’s prompt and move constraints.
+
+
+## Drag and drop, rotation, and placement guides
+- Let players drag any match with a mouse or finger. Keep the match in its original slot while a translucent preview follows the pointer. While dragging, each separate press of Shift rotates the preview 90° clockwise. Left Arrow or A rotates it 45° counterclockwise. Right Arrow, D, or Space rotates it 45° clockwise. Holding any 45° rotation key repeats the turn.
+- Show dotted star guides at free positions while dragging. Include all seven segments of each Arabic digit and additional positions for Roman numeral and logic puzzles. Each position accepts either head direction and holds one match. Matches may cross at the same center when their axes differ. Snap the preview to the nearest free position with a compatible angle.
+- On a valid drop, animate the match from its original slot to the target, then commit the move. Keep the original layout when the player drops outside a valid position or cancels the drag. Explain the controls and placement guides in Slovak in the player instructions.
+
+
 ## Game core and PWA
 
 English translations of the original prompts:

@@ -14,6 +14,10 @@ export type Move = {
   to: string;
 };
 
+export type DragSample = readonly [milliseconds: number, x: number, y: number, angle: number];
+
+export type RecordedMove = Move & { readonly drag?: readonly DragSample[] };
+
 export type Puzzle = {
   id: string;
   category: Category;
@@ -27,5 +31,5 @@ export type Puzzle = {
 export type Attempt = {
   readonly puzzleId: string;
   readonly occupied: readonly string[];
-  readonly history: readonly Readonly<Move>[];
+  readonly history: readonly Readonly<RecordedMove>[];
 };

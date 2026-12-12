@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { readCatalog } from "../src/game/catalog.ts";
 import { createGame } from "../src/game/controller.ts";
 
 const puzzle = JSON.parse(readFileSync(new URL("./fixtures/cross.json", import.meta.url), "utf8"));
@@ -65,6 +66,30 @@ test("only committed progress persists between page loads, and views preserve th
   assert.equal(reloaded.getSnapshot().view, null);
 });
 
+test("opposite head directions share one position and survive a reload", () => {
+  const puzzles = readCatalog([puzzle]);
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const game = createGame(puzzles, storage);
+  game.select("logic");
+
+  const flip = { from: "cross-horizontal", to: "cross-horizontal:reverse" };
+  assert.equal(game.canPreview({ from: "spare", to: flip.to }), false);
+  const first = game.beginMove(flip);
+  assert.equal(first.place(), true);
+  first.finish();
+  assert.equal(game.canPreview({ from: "spare", to: flip.from }), false);
+
+  const cross = { from: "spare", to: "cross-vertical:reverse" };
+  const second = game.beginMove(cross);
+  assert.equal(second.place(), true);
+  second.finish();
+  const restored = createGame(puzzles, storage).getSnapshot();
+  assert.equal(restored.solved, true);
+  assert.deepEqual(restored.attempt.occupied, [flip.to, cross.to]);
+  assert.deepEqual(restored.attempt.history, [flip, cross]);
+});
+
 test("a stale tab can select another category without overwriting saved moves", () => {
   const data = new Map();
   const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
@@ -82,6 +107,28 @@ test("a stale tab can select another category without overwriting saved moves", 
 
   const reloaded = createGame(puzzles, storage);
   assert.deepEqual(reloaded.getSnapshot().attempt.history, [move]);
+});
+
+test("switching a stale tab leaves a newer unfinished attempt intact in the other tab", () => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const puzzles = [puzzle, { ...puzzle, id: "roman-cross", category: "roman" }];
+  const first = createGame(puzzles, storage);
+  first.select("logic");
+  const second = createGame(puzzles, storage);
+  const partial = { from: "cross-horizontal", to: "cross-diagonal" };
+  const placement = first.beginMove(partial);
+  assert.equal(placement.place(), true);
+  placement.finish();
+  assert.equal(first.getSnapshot().solved, false);
+
+  assert.equal(second.select("roman"), true);
+  assert.equal(second.select("logic"), true);
+  assert.deepEqual(second.getSnapshot().attempt.history, [partial]);
+
+  assert.equal(second.select("roman"), true);
+  assert.equal(second.select("logic"), true);
+  assert.deepEqual(second.getSnapshot().attempt.history, []);
 });
 
 test("a stale placement cannot overwrite moves saved by a second tab", () => {
