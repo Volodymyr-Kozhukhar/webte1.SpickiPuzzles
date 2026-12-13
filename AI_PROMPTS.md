@@ -1,5 +1,10 @@
 # AI prompt log
 
+## Player instructions and printing
+
+- Add a Slovak **Návod** covering mouse controls, keyboard controls, and phone gestures. Print only the instructions.
+- Remove the duplicated instructions below the board and keep all control instructions in **Návod**. 
+
 ## Attempt video
 - Record each attempt from the first move until it is solved, reset, or replaced. Include the player's pickup, drag path, and rotation. After solving, show a watch button next to the next-puzzle button and let the player download the video.
 - Add regression tests for the video export, saved attempt recordings, and the player's navigation, hint, and solution controls.

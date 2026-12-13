@@ -57,11 +57,54 @@ async function expectMoves(page: Page, count: number) {
 }
 
 async function placeFromList(page: Page, from: string, to: string) {
-  await page.getByText("Presun pomocou zoznamu", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: /^Presun pomocou zoznamu$/ }).click();
   await page.getByLabel("Zdrojový slot").selectOption(from);
   await page.getByLabel("Cieľový slot").selectOption(to);
   await page.getByRole("button", { name: "Presunúť", exact: true }).click();
 }
+
+test("the Slovak guide explains each input method and offers printing", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.print = () => { document.documentElement.dataset.printRequested = "true"; };
+  });
+  await openPuzzle(page);
+  const toggle = page.getByRole("button", { name: "Návod", exact: true });
+  const guide = page.getByRole("region", { name: "Návod na hru Zápalkové hlavolamy" });
+
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(guide).toBeHidden();
+  await expect(page.getByText(/^Potiahni zápalku na vyznačené miesto\./)).toHaveCount(0);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(guide.getByRole("heading", { name: "Myš", exact: true })).toBeVisible();
+  await expect(guide.getByRole("heading", { name: "Klávesnica" })).toBeVisible();
+  await expect(guide.getByText(/každé stlačenie klávesu Shift zápalku o 90°/)).toBeVisible();
+  await expect(guide.getByText("Presun pomocou zoznamu", { exact: true })).toBeVisible();
+  await expect(guide.getByRole("heading", { name: "Dotyková obrazovka a gestá" })).toBeVisible();
+  await expect(guide.getByText(/Naklonenie telefónu doľava.*Dve krátke zatrasenia/)).toBeVisible();
+  await guide.getByRole("button", { name: "Vytlačiť návod" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-print-requested", "true");
+});
+
+test("printing shows the closed guide and hides the board, categories, and controls", async ({ page }) => {
+  await openPuzzle(page);
+  const guide = page.getByRole("region", { name: "Návod na hru Zápalkové hlavolamy" });
+  const categories = page.getByRole("navigation", { name: "Kategórie úloh" });
+  await expect(guide).toBeHidden();
+  await expect(categories).toBeVisible();
+
+  await page.emulateMedia({ media: "print" });
+  await expect(guide).toBeVisible();
+  await expect(board(page)).toBeHidden();
+  await expect(categories).toBeHidden();
+  await expect(page.getByText("Prijaté ťahy: 0", { exact: true })).toBeHidden();
+  await expect(page.getByRole("button")).toHaveCount(0);
+
+  await page.emulateMedia({ media: "screen" });
+  await expect(guide).toBeHidden();
+  await expect(board(page)).toBeVisible();
+});
 
 test("the preview follows the grab point, shows each free axis once, and rotates clockwise", async ({ page }) => {
   await openPuzzle(page);
@@ -471,7 +514,7 @@ test("a Roman glyph guide can overlap the occupied vertical axis", async ({ page
 test("the slot list blocks both occupied directions and uses the reduced-motion placement", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openPuzzle(page);
-  await page.getByText("Presun pomocou zoznamu", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: /^Presun pomocou zoznamu$/ }).click();
   await page.getByLabel("Zdrojový slot").selectOption("spare");
   const destination = page.getByLabel("Cieľový slot");
   await expect(destination.locator('option[value="fixed-0"], option[value="fixed-0:reverse"]')).toHaveCount(0);

@@ -34,6 +34,28 @@ select {
   font-weight: bold;
 }
 
+.game-guide {
+  margin-block-end: 1rem;
+}
+
+.guide-content {
+  max-inline-size: 65ch;
+  margin-block-start: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #b9a78d;
+  border-radius: 0.5rem;
+}
+
+.guide-content h2 {
+  margin-block-start: 0;
+}
+
+@media screen {
+  .guide-content[data-open="false"] {
+    display: none;
+  }
+}
+
 .board {
   display: block;
   inline-size: min(100%, 28rem);
@@ -82,10 +104,6 @@ select {
   touch-action: manipulation;
 }
 
-.board-instructions {
-  max-inline-size: 46ch;
-}
-
 .slot-controls {
   margin-block-start: 0.75rem;
 }
@@ -117,4 +135,33 @@ select {
   max-block-size: 65vh;
   background: #f5ebd9;
   margin-block-end: 0.75rem;
+}
+
+@media print {
+  .game-interface,
+  .guide-action,
+  .attempt-video,
+  .attempt-video::backdrop {
+    display: none;
+  }
+
+  body {
+    font: 11pt/1.4 system-ui, sans-serif;
+    color: #000;
+    background: #fff;
+  }
+
+  main,
+  .game-guide,
+  .guide-content {
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .guide-content h2,
+  .guide-content h3 {
+    break-after: avoid;
+  }
 }

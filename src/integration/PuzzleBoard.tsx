@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { GameController } from "../game/controller";
 import { placementKey } from "../game/slotGeometry";
@@ -91,7 +91,6 @@ function MoveControls({ puzzle, attempt, disabled, game, onMove }: Omit<BoardPro
 }
 
 export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardProps) {
-  const instructionsId = useId();
   const svg = useRef<SVGSVGElement>(null);
   const activeDrag = useRef<Drag | null>(null);
   const cancelTransfer = useRef<(() => void) | null>(null);
@@ -292,8 +291,7 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
   return (
     <>
       <svg ref={svg} className="board" viewBox={`0 0 ${boardSize} ${boardSize}`} style={{ background: boardStyle.background }} role="group"
-        aria-label="Hracia plocha" aria-describedby={disabled ? undefined : instructionsId}
-        aria-disabled={disabled} tabIndex={0}
+        aria-label="Hracia plocha" aria-disabled={disabled} tabIndex={0}
         onPointerDown={startDrag} onKeyDown={handleKeys}>
         {guides.map(slot => (
           <line key={placementKey(slot)} className="board-slot" stroke={boardStyle.guide} transform={matchTransform({ ...slot, angle: slot.angle % 180 })}
@@ -309,14 +307,6 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
         <button type="button" disabled={!selected} onClick={() => rotate(-45)}>Otočiť doľava</button>
         <button type="button" disabled={!selected} onClick={() => rotate(45)}>Otočiť doprava</button>
       </div>
-      {!disabled && (
-        <p id={instructionsId} className="board-instructions">
-          Potiahni zápalku na vyznačené miesto. Každé stlačenie klávesu Shift ju otočí o 90° v smere hodinových ručičiek.
-          Šípka doľava alebo A ju otočí o 45° doľava. Šípka doprava, D alebo medzerník ju otočia o 45° doprava.
-          Podržaním týchto klávesov sa otáčanie opakuje.
-          Na dotykovej obrazovke ťukni na zápalku a použi tlačidlá otočenia.
-        </p>
-      )}
       <MoveControls puzzle={puzzle} attempt={attempt} disabled={disabled || Boolean(currentDrag)}
         game={game} onMove={animateMove} />
     </>

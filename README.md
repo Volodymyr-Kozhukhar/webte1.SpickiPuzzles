@@ -17,6 +17,8 @@ Open the address printed by Vite. Select a category and drag a match toward a ma
 
 Switching categories clears unfinished moves in the category you leave. **Predchádzajúca úloha** opens the previous visited puzzle in that category. **Ďalšia úloha** becomes available after solving the puzzle once and stays available after resetting it.
 
+**Návod** opens the Slovak instructions for mouse, keyboard, touch, and phone gestures. **Vytlačiť návod** prints the instructions.
+
 After the first accepted move, **Pozrieť video** renders a replay of the current attempt. Use the video player to watch it and **Stiahnuť video** to download the MP4 or WebM file. Reset starts a new recording. Revisiting a puzzle in the same category restores its saved attempt.
 
 ## Check and build
