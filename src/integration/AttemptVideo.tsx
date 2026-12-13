@@ -45,14 +45,18 @@ export function AttemptVideo({ puzzle, attempt, disabled }: { puzzle: Puzzle; at
 
   return (
     <>
-      <button type="button" disabled={disabled} onClick={prepare}>Pozrieť video</button>
+      <button type="button" className="wide-action watch-video" disabled={disabled} onClick={prepare}>
+        <span className="play-symbol" aria-hidden="true" />
+        Pozrieť video
+      </button>
       <dialog ref={dialog} className="attempt-video" aria-labelledby={titleId} onClose={close}>
         <h2 id={titleId}>Video pokusu</h2>
         {video?.phase === "working" && <p role="status">Pripravuje sa video…</p>}
         {video?.phase === "error" && <p role="alert">V tomto prehliadači sa video nepodarilo vytvoriť.</p>}
         {video?.phase === "ready" && <video src={video.url} controls playsInline aria-label="Záznam pokusu" />}
         <div className="actions">
-          {video?.phase === "ready" && <a href={video.url} download={`spickipuzzles-${puzzle.id}.${video.extension}`}>Stiahnuť video</a>}
+          {video?.phase === "ready" && <a className="primary-button download-video" href={video.url}
+            download={`spickipuzzles-${puzzle.id}.${video.extension}`}>Stiahnuť video</a>}
           <form method="dialog"><button type="submit">Zavrieť video</button></form>
         </div>
       </dialog>

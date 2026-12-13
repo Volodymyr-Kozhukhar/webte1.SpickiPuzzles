@@ -1,14 +1,16 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 export function GameGuide() {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const guideId = useId();
   const titleId = `${guideId}-title`;
 
   return (
-    <div className="game-guide">
-      <button type="button" className="guide-action" aria-expanded={open} aria-controls={guideId}
+    <>
+      <button ref={toggle} type="button" className="guide-action guide-toggle" aria-expanded={open} aria-controls={guideId}
         onClick={() => setOpen(current => !current)}>
+        <span className="guide-symbol" aria-hidden="true">?</span>
         Návod
       </button>
 
@@ -45,8 +47,14 @@ export function GameGuide() {
           cez <strong>Ďalšia úloha</strong>. Záznam svojich ťahov si môžeš prehrať a stiahnuť cez{" "}
           <strong>Pozrieť video</strong>.</p>
 
-        <button type="button" className="guide-action" onClick={() => window.print()}>Vytlačiť návod</button>
+        <div className="guide-action guide-footer">
+          <button type="button" className="primary-button" onClick={() => window.print()}>Vytlačiť návod</button>
+          <button type="button" onClick={() => {
+            setOpen(false);
+            toggle.current?.focus();
+          }}>Zavrieť návod</button>
+        </div>
       </section>
-    </div>
+    </>
   );
 }

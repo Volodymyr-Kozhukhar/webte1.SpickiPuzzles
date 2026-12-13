@@ -4,11 +4,29 @@ import { placementKey } from "../game/slotGeometry.ts";
 export type Point = { x: number; y: number };
 export type MatchPose = Point & { angle: number };
 
-export const boardSize = 100;
+const edgePadding = 6;
+const tilesPerSide = 8;
+
+export const boardView = { x: -edgePadding, y: -edgePadding, size: 100 + 2 * edgePadding };
 export const matchHalfLength = 5;
 export const transferDuration = 200;
-export const boardStyle = { background: "#f5ebd9", shaft: "#794d2c", head: "#922e23", guide: "#685842" };
-export const matchStyle = { shaftWidth: 1.25, headX: 4.3, headRadius: 1.2 };
+export const boardStyle = {
+  background: "#efd8b5",
+  tile: "#e7c9a4",
+  tileSize: boardView.size / tilesPerSide,
+  guide: "#785038",
+  guideWidth: 0.6,
+  guideDash: [0.65, 1.25],
+};
+export const matchStyle = {
+  shaft: [
+    { from: -4.55, to: 4.25, y: 0, width: 1.9, color: "#49271e" },
+    { from: -4.55, to: 4.25, y: -0.07, width: 1.2, color: "#cc8748" },
+    { from: -4.55, to: 3.5, y: -0.35, width: 0.35, color: "#f9ce92" },
+  ],
+  head: { x: 4.15, radius: 1.45, fill: "#aa3b33", outline: "#49271e", outlineWidth: 0.48 },
+  gleam: { from: 3.65, to: 4.35, y: -0.52, width: 0.4, color: "#f39470" },
+};
 
 const snapDistance = 5;
 const snapAngle = 25;
@@ -18,7 +36,8 @@ export function angularDifference(from: number, to: number): number {
 }
 
 export function isOnBoard({ x, y }: Point): boolean {
-  return x >= 0 && x <= boardSize && y >= 0 && y <= boardSize;
+  const { x: left, y: top, size } = boardView;
+  return x >= left && x <= left + size && y >= top && y <= top + size;
 }
 
 export function pickMatch(slots: readonly Slot[], point: Point, radius: number): Slot | undefined {

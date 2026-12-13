@@ -24,7 +24,7 @@ export function GestureControl({ game }: { game: GameController }) {
   }
 
   return (
-    <div>
+    <div className="gesture-control">
       <button type="button" disabled={requesting} onClick={enabled ? () => setPermission(null) : enable}>
         {enabled ? "Vypnúť gestá" : "Zapnúť gestá"}
       </button>

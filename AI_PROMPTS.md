@@ -1,7 +1,9 @@
 # AI prompt log
 
-## Player instructions and printing
+## Final visual design
+- Make the board, categories, Slovak guide, and replay easy to use on computers, tablets, and phones. Take inspiration from the warm Chess.com Brown palette and the defined silhouettes of its Neo pieces. Redesign the matchsticks. Use an 8 × 8 board in replay videos, and keep the board framing and match scale fixed across puzzle categories while fitting the widest puzzle on phones.
 
+## Player instructions and printing
 - Add a Slovak **Návod** covering mouse controls, keyboard controls, and phone gestures. Print only the instructions.
 - Remove the duplicated instructions below the board and keep all control instructions in **Návod**. 
 

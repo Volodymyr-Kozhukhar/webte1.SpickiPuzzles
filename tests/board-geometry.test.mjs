@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pickMatch, snapMatch, isOnBoard, transferPose } from "../src/integration/boardGeometry.ts";
+import { boardView, matchStyle, pickMatch, snapMatch, isOnBoard, transferPose } from "../src/integration/boardGeometry.ts";
 import { orientationKey, placementKey } from "../src/game/slotGeometry.ts";
 
 const horizontal = { id: "horizontal", x: 50, y: 50, angle: 0 };
@@ -8,12 +8,20 @@ const vertical = { ...horizontal, id: "vertical", angle: 90 };
 const reversed = { ...horizontal, id: "reversed", angle: 180 };
 
 test("board coordinates include the edges and reject points outside them", () => {
-  for (const point of [{ x: 0, y: 0 }, { x: 100, y: 100 }, horizontal]) {
+  const { x, y, size } = boardView;
+  for (const point of [{ x, y }, { x: x + size, y: y + size }, horizontal]) {
     assert.ok(isOnBoard(point));
   }
-  for (const point of [{ x: -0.01, y: 50 }, { x: 50, y: 100.01 }]) {
+  for (const point of [{ x: x - 0.01, y: 50 }, { x: 50, y: y + size + 0.01 }]) {
     assert.equal(isOnBoard(point), false);
   }
+});
+
+test("the fixed board leaves room for a match head beyond any valid slot center", () => {
+  const { x, radius, outlineWidth } = matchStyle.head;
+  const reach = x + radius + outlineWidth / 2;
+  assert.ok(isOnBoard({ x: -reach, y: -reach }));
+  assert.ok(isOnBoard({ x: 100 + reach, y: 100 + reach }));
 });
 
 test("picking uses the nearest shaft and the visible top match at a crossing", () => {
