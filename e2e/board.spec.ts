@@ -25,9 +25,12 @@ async function openPuzzle(page: Page, puzzleId = "logic-1", remaining: string[] 
 }
 
 async function screenPoint(page: Page, x: number, y: number) {
-  const bounds = await board(page).boundingBox();
-  if (!bounds) throw new Error("The board is not visible.");
-  return { x: bounds.x + bounds.width * x / 100, y: bounds.y + bounds.height * y / 100 };
+  return board(page).evaluate((element, { x, y }) => {
+    const matrix = (element as SVGSVGElement).getScreenCTM();
+    if (!matrix) throw new Error("The board is not visible.");
+    const point = new DOMPoint(x, y).matrixTransform(matrix);
+    return { x: point.x, y: point.y };
+  }, { x, y });
 }
 
 async function movePointer(page: Page, x: number, y: number) {
@@ -57,11 +60,107 @@ async function expectMoves(page: Page, count: number) {
 }
 
 async function placeFromList(page: Page, from: string, to: string) {
-  await page.getByText("Presun pomocou zoznamu", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: /^Presun pomocou zoznamu$/ }).click();
   await page.getByLabel("Zdrojový slot").selectOption(from);
   await page.getByLabel("Cieľový slot").selectOption(to);
   await page.getByRole("button", { name: "Presunúť", exact: true }).click();
 }
+
+test("the Slovak guide explains each input method and offers printing", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.print = () => { document.documentElement.dataset.printRequested = "true"; };
+  });
+  await openPuzzle(page);
+  const toggle = page.getByRole("button", { name: "Návod", exact: true });
+  const guide = page.getByRole("region", { name: "Návod na hru Zápalkové hlavolamy" });
+
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(guide).toBeHidden();
+  await expect(page.getByText(/^Potiahni zápalku na vyznačené miesto\./)).toHaveCount(0);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(guide.getByRole("heading", { name: "Myš", exact: true })).toBeVisible();
+  await expect(guide.getByRole("heading", { name: "Klávesnica" })).toBeVisible();
+  await expect(guide.getByText(/každé stlačenie klávesu Shift zápalku o 90°/)).toBeVisible();
+  await expect(guide.getByText("Presun pomocou zoznamu", { exact: true })).toBeVisible();
+  await expect(guide.getByRole("heading", { name: "Dotyková obrazovka a gestá" })).toBeVisible();
+  await expect(guide.getByText(/Naklonenie telefónu doľava.*Dve krátke zatrasenia/)).toBeVisible();
+  await guide.getByRole("button", { name: "Vytlačiť návod" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-print-requested", "true");
+  await guide.getByRole("button", { name: "Zavrieť návod" }).click();
+  await expect(guide).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
+test("printing shows the closed guide and hides the board, categories, and controls", async ({ page }) => {
+  await openPuzzle(page);
+  const guide = page.getByRole("region", { name: "Návod na hru Zápalkové hlavolamy" });
+  const categories = page.getByRole("navigation", { name: "Kategórie úloh" });
+  await expect(guide).toBeHidden();
+  await expect(categories).toBeVisible();
+
+  await page.emulateMedia({ media: "print" });
+  await expect(guide).toBeVisible();
+  await expect(board(page)).toBeHidden();
+  await expect(categories).toBeHidden();
+  await expect(page.getByText("Prijaté ťahy: 0", { exact: true })).toBeHidden();
+  await expect(page.getByRole("button")).toHaveCount(0);
+
+  await page.emulateMedia({ media: "screen" });
+  await expect(guide).toBeHidden();
+  await expect(board(page)).toBeVisible();
+});
+
+test("the categories, guide, and board fit desktop, tablet, and narrow phone layouts", async ({ page }) => {
+  await openPuzzle(page, "roman-3");
+  const categories = page.getByRole("navigation", { name: "Kategórie úloh" });
+  const toggle = page.getByRole("button", { name: "Návod", exact: true });
+  const guide = page.getByRole("region", { name: "Návod na hru Zápalkové hlavolamy" });
+  const task = page.getByRole("heading", { name: "Oprav rovnosť s rímskymi číslami presunutím zápalky." });
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 320, height: 640 }]) {
+    await page.setViewportSize(viewport);
+    const boardBox = (await board(page).boundingBox())!;
+    const taskBox = (await task.boundingBox())!;
+    expect(boardBox.x).toBeGreaterThanOrEqual(0);
+    expect(boardBox.x + boardBox.width).toBeLessThanOrEqual(viewport.width);
+    expect(boardBox.y + boardBox.height).toBeLessThanOrEqual(viewport.height);
+    if (viewport.width === 1440) {
+      expect(taskBox.x).toBeGreaterThan(boardBox.x + boardBox.width);
+    } else {
+      expect(taskBox.y + taskBox.height).toBeLessThan(boardBox.y);
+    }
+    await expect(categories.getByRole("button")).toHaveCount(3);
+    await toggle.click();
+    await expect(guide).toBeVisible();
+    expect(await page.evaluate(() => {
+      const { scrollWidth, clientWidth } = document.documentElement;
+      return scrollWidth - clientWidth;
+    })).toBe(0);
+    await toggle.click();
+  }
+});
+
+test("switching categories keeps the board and match scale fixed on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPuzzle(page, "roman-3");
+  const field = board(page);
+  const measure = () => field.evaluate(element => {
+    const svg = element as SVGSVGElement;
+    const { width, height } = svg.getBoundingClientRect();
+    return { width, height, viewBox: svg.getAttribute("viewBox"), scale: svg.getScreenCTM()!.a };
+  });
+  const roman = await measure();
+  expect(roman.width).toBeCloseTo(roman.height);
+
+  for (const name of ["Číselné rovnosti", "Logické úlohy"]) {
+    const category = page.getByRole("button", { name });
+    await category.click();
+    await expect(category).toHaveAttribute("aria-pressed", "true");
+    expect(await measure()).toEqual(roman);
+  }
+});
 
 test("the preview follows the grab point, shows each free axis once, and rotates clockwise", async ({ page }) => {
   await openPuzzle(page);
@@ -75,12 +174,12 @@ test("the preview follows the grab point, shows each free axis once, and rotates
     const id = Number(element.getAttribute("data-pointer-id"));
     if (element.hasPointerCapture(id)) element.releasePointerCapture(id);
   });
-  await movePointer(page, 43, 35);
+  await movePointer(page, 43, 39);
 
   await expect.poll(() => preview(page).evaluate(element => {
     const translation = (element as SVGGElement).transform.baseVal.getItem(0).matrix;
     return [Math.round(translation.e), Math.round(translation.f)];
-  })).toEqual([40, 35]);
+  })).toEqual([40, 39]);
   await expect(board(page).locator('g[transform="translate(70 63) rotate(0)"]')).toHaveCount(1);
   const guides = await board(page).locator('.board-slot[transform^="translate(50 50)"]').evaluateAll(elements =>
     elements.map(element => (element as SVGLineElement).transform.baseVal.getItem(1).angle).sort((a, b) => a - b));
@@ -106,7 +205,7 @@ test("the preview follows the grab point, shows each free axis once, and rotates
 test("A, D, and Space rotate by 45 degrees and repeat while held", async ({ page }) => {
   await openPuzzle(page);
   await pickUp(page, 70, 63);
-  await movePointer(page, 45, 35);
+  await movePointer(page, 45, 39);
 
   const expectAngle = (angle: number) => expect(preview(page)).toHaveAttribute("transform", new RegExp(`rotate\\(${angle}\\)$`));
   await page.keyboard.press("d");
@@ -390,14 +489,33 @@ test("an attempt video includes moves before reload and can be played and downlo
   expect((await stat(path)).size).toBeGreaterThan(1000);
 
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).ended)).toBe(true);
-  const [upper, lower] = await video.evaluate(element => {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 100;
-    const context = canvas.getContext("2d")!;
-    context.drawImage(element as HTMLVideoElement, 0, 0, 100, 100);
-    return [context.getImageData(50, 50, 1, 1).data[0], context.getImageData(70, 63, 1, 1).data[0]];
+  const view = await board(page).evaluate(element => {
+    const { x, y, width, height } = (element as SVGSVGElement).viewBox.baseVal;
+    return { x, y, width, height };
   });
+  const { upper, lower, row, column } = await video.evaluate((element, view) => {
+    const player = element as HTMLVideoElement;
+    const canvas = document.createElement("canvas");
+    canvas.width = player.videoWidth;
+    canvas.height = player.videoHeight;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(player, 0, 0);
+    const greenAt = (x: number, y: number) => context.getImageData(x, y, 1, 1).data[1];
+    const greenAtSlot = (x: number, y: number) => greenAt(
+      (x - view.x) * canvas.width / view.width, (y - view.y) * canvas.height / view.height);
+    const centers = Array.from({ length: 8 }, (_, index) => (index + 0.5) * canvas.width / 8);
+    return {
+      upper: greenAtSlot(50, 50),
+      lower: greenAtSlot(70, 63),
+      row: centers.map(x => greenAt(x, centers[0])),
+      column: centers.map(y => greenAt(centers[0], y)),
+    };
+  }, view);
   expect(upper - lower).toBeGreaterThan(50);
+  for (const stripe of [row, column]) {
+    const midpoint = (stripe[0] + stripe[1]) / 2;
+    expect(stripe.map(green => green > midpoint)).toEqual([true, false, true, false, true, false, true, false]);
+  }
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -410,6 +528,7 @@ test("an attempt video includes moves before reload and can be played and downlo
 });
 
 test("video export falls back to WebM when MP4 recording is unavailable", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.addInitScript(() => {
     const supported = MediaRecorder.isTypeSupported.bind(MediaRecorder);
     MediaRecorder.isTypeSupported = type => !type.startsWith("video/mp4") && supported(type);
@@ -422,7 +541,10 @@ test("video export falls back to WebM when MP4 recording is unavailable", async 
   const video = page.getByRole("dialog", { name: "Video pokusu" }).locator("video");
   await expect(video).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).videoWidth)).toBe(640);
-  await expect(page.getByRole("link", { name: "Stiahnuť video" })).toHaveAttribute("download", "spickipuzzles-logic-1.webm");
+  const download = page.getByRole("link", { name: "Stiahnuť video" });
+  await expect(download).toHaveAttribute("download", "spickipuzzles-logic-1.webm");
+  await expect(download).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Zavrieť video" })).toBeInViewport({ ratio: 1 });
 });
 
 test("video failure shows an error without changing the solved attempt or blocking navigation", async ({ page }) => {
@@ -471,7 +593,7 @@ test("a Roman glyph guide can overlap the occupied vertical axis", async ({ page
 test("the slot list blocks both occupied directions and uses the reduced-motion placement", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openPuzzle(page);
-  await page.getByText("Presun pomocou zoznamu", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: /^Presun pomocou zoznamu$/ }).click();
   await page.getByLabel("Zdrojový slot").selectOption("spare");
   const destination = page.getByLabel("Cieľový slot");
   await expect(destination.locator('option[value="fixed-0"], option[value="fixed-0:reverse"]')).toHaveCount(0);

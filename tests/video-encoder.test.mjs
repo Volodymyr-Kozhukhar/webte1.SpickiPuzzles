@@ -36,6 +36,7 @@ function fakeBrowser(t, {
     beginPath() {},
     moveTo() {},
     lineTo() {},
+    rect() {},
     stroke() {},
     arc() { drawings.at(-1).matchOpacities.push(this.globalAlpha); },
     fill() {},

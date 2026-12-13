@@ -1,5 +1,12 @@
 # AI prompt log
 
+## Final visual design
+- Make the board, categories, Slovak guide, and replay easy to use on computers, tablets, and phones. Take inspiration from the warm Chess.com Brown palette and the defined silhouettes of its Neo pieces. Redesign the matchsticks. Use an 8 × 8 board in replay videos, and keep the board framing and match scale fixed across puzzle categories while fitting the widest puzzle on phones.
+
+## Player instructions and printing
+- Add a Slovak **Návod** covering mouse controls, keyboard controls, and phone gestures. Print only the instructions.
+- Remove the duplicated instructions below the board and keep all control instructions in **Návod**. 
+
 ## Attempt video
 - Record each attempt from the first move until it is solved, reset, or replaced. Include the player's pickup, drag path, and rotation. After solving, show a watch button next to the next-puzzle button and let the player download the video.
 - Add regression tests for the video export, saved attempt recordings, and the player's navigation, hint, and solution controls.

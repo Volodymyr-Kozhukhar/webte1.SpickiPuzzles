@@ -3,7 +3,7 @@ import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { GameController } from "../game/controller";
 import { placementKey } from "../game/slotGeometry";
 import type { Attempt, Move, Puzzle, RecordedMove, Slot } from "../game/types";
-import { boardSize, boardStyle, guideSlots, isOnBoard, matchHalfLength, matchStyle, pickMatch, snapMatch, transferDuration, transferPose } from "./boardGeometry";
+import { boardStyle, boardView, guideSlots, isOnBoard, matchHalfLength, matchStyle, pickMatch, snapMatch, transferDuration, transferPose } from "./boardGeometry";
 import type { MatchPose, Point } from "./boardGeometry";
 import { createDragRecording } from "./dragRecording";
 
@@ -42,10 +42,14 @@ function availableSlots(game: GameController, puzzle: Puzzle, from: string) {
 }
 
 function Match({ pose, className }: { pose: MatchPose; className?: string }) {
+  const { shaft, head, gleam } = matchStyle;
   return (
-    <g className={className} transform={matchTransform(pose)}>
-      <line x1={-matchHalfLength} x2={matchHalfLength} stroke={boardStyle.shaft} strokeWidth={matchStyle.shaftWidth} />
-      <circle cx={matchStyle.headX} r={matchStyle.headRadius} fill={boardStyle.head} />
+    <g className={className} transform={matchTransform(pose)} strokeLinecap="round">
+      {shaft.map(({ from, to, y, width, color }) => (
+        <line key={color} x1={from} x2={to} y1={y} y2={y} stroke={color} strokeWidth={width} />
+      ))}
+      <circle cx={head.x} r={head.radius} fill={head.fill} stroke={head.outline} strokeWidth={head.outlineWidth} />
+      <line x1={gleam.from} x2={gleam.to} y1={gleam.y} y2={gleam.y} stroke={gleam.color} strokeWidth={gleam.width} />
     </g>
   );
 }
@@ -91,7 +95,8 @@ function MoveControls({ puzzle, attempt, disabled, game, onMove }: Omit<BoardPro
 }
 
 export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardProps) {
-  const instructionsId = useId();
+  const tilesId = useId();
+  const { x, y, size } = boardView;
   const svg = useRef<SVGSVGElement>(null);
   const activeDrag = useRef<Drag | null>(null);
   const cancelTransfer = useRef<(() => void) | null>(null);
@@ -291,13 +296,21 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
 
   return (
     <>
-      <svg ref={svg} className="board" viewBox={`0 0 ${boardSize} ${boardSize}`} style={{ background: boardStyle.background }} role="group"
-        aria-label="Hracia plocha" aria-describedby={disabled ? undefined : instructionsId}
-        aria-disabled={disabled} tabIndex={0}
+      <svg ref={svg} className="board" viewBox={`${x} ${y} ${size} ${size}`} role="group"
+        aria-label="Hracia plocha" aria-disabled={disabled} tabIndex={0}
         onPointerDown={startDrag} onKeyDown={handleKeys}>
+        <defs>
+          <pattern id={tilesId} patternUnits="userSpaceOnUse" patternTransform={`translate(${x} ${y})`}
+            width={2 * boardStyle.tileSize} height={2 * boardStyle.tileSize}>
+            <rect width={2 * boardStyle.tileSize} height={2 * boardStyle.tileSize} fill={boardStyle.background} />
+            <rect x={boardStyle.tileSize} width={boardStyle.tileSize} height={boardStyle.tileSize} fill={boardStyle.tile} />
+            <rect y={boardStyle.tileSize} width={boardStyle.tileSize} height={boardStyle.tileSize} fill={boardStyle.tile} />
+          </pattern>
+        </defs>
+        <rect x={x} y={y} width={size} height={size} fill={`url(#${tilesId})`} />
         {guides.map(slot => (
           <line key={placementKey(slot)} className="board-slot" stroke={boardStyle.guide} transform={matchTransform({ ...slot, angle: slot.angle % 180 })}
-            x1={-matchHalfLength} x2={matchHalfLength} />
+            x1={-matchHalfLength} x2={matchHalfLength} strokeWidth={boardStyle.guideWidth} strokeDasharray={boardStyle.guideDash.join(" ")} />
         ))}
         {visibleMatches.map(slot => slot.id !== transfer?.from && (
           <Match key={slot.id} pose={slot} className={slot.id === selected?.source.id ? "board-picked" : undefined} />
@@ -306,17 +319,9 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
         {preview && <Match pose={preview} className={snap ? "board-preview board-snapped" : "board-preview"} />}
       </svg>
       <div className="actions board-rotation">
-        <button type="button" disabled={!selected} onClick={() => rotate(-45)}>Otočiť doľava</button>
-        <button type="button" disabled={!selected} onClick={() => rotate(45)}>Otočiť doprava</button>
+        <button type="button" disabled={!selected} onClick={() => rotate(-45)}><span aria-hidden="true">↶</span> Otočiť doľava</button>
+        <button type="button" disabled={!selected} onClick={() => rotate(45)}><span aria-hidden="true">↷</span> Otočiť doprava</button>
       </div>
-      {!disabled && (
-        <p id={instructionsId} className="board-instructions">
-          Potiahni zápalku na vyznačené miesto. Každé stlačenie klávesu Shift ju otočí o 90° v smere hodinových ručičiek.
-          Šípka doľava alebo A ju otočí o 45° doľava. Šípka doprava, D alebo medzerník ju otočia o 45° doprava.
-          Podržaním týchto klávesov sa otáčanie opakuje.
-          Na dotykovej obrazovke ťukni na zápalku a použi tlačidlá otočenia.
-        </p>
-      )}
       <MoveControls puzzle={puzzle} attempt={attempt} disabled={disabled || Boolean(currentDrag)}
         game={game} onMove={animateMove} />
     </>

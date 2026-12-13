@@ -1,4 +1,4 @@
-import { boardSize, boardStyle, matchHalfLength, matchStyle } from "./boardGeometry.ts";
+import { boardStyle, boardView, matchHalfLength, matchStyle } from "./boardGeometry.ts";
 import type { MatchPose } from "./boardGeometry.ts";
 import { frameAt } from "./replayTimeline.ts";
 import type { ReplayFrame, ReplayTimeline } from "./replayTimeline.ts";
@@ -6,27 +6,46 @@ import type { ReplayFrame, ReplayTimeline } from "./replayTimeline.ts";
 const videoSize = 640;
 const frameRate = 30;
 
+function drawMatchStroke(context: CanvasRenderingContext2D, { from, to, y, width, color }: typeof matchStyle.gleam) {
+  context.strokeStyle = color;
+  context.lineWidth = width;
+  context.beginPath();
+  context.moveTo(from, y);
+  context.lineTo(to, y);
+  context.stroke();
+}
+
 function drawMatch(context: CanvasRenderingContext2D, pose: MatchPose, opacity = 1) {
+  const { shaft, head, gleam } = matchStyle;
   context.save();
   context.globalAlpha = opacity;
   context.translate(pose.x, pose.y);
   context.rotate(pose.angle * Math.PI / 180);
-  context.strokeStyle = boardStyle.shaft;
-  context.lineWidth = matchStyle.shaftWidth;
+  context.lineCap = "round";
+  for (const stroke of shaft) drawMatchStroke(context, stroke);
+  context.fillStyle = head.fill;
+  context.strokeStyle = head.outline;
+  context.lineWidth = head.outlineWidth;
   context.beginPath();
-  context.moveTo(-matchHalfLength, 0);
-  context.lineTo(matchHalfLength, 0);
-  context.stroke();
-  context.fillStyle = boardStyle.head;
-  context.beginPath();
-  context.arc(matchStyle.headX, 0, matchStyle.headRadius, 0, Math.PI * 2);
+  context.arc(head.x, 0, head.radius, 0, Math.PI * 2);
   context.fill();
+  context.stroke();
+  drawMatchStroke(context, gleam);
   context.restore();
 }
 
 function drawFrame(context: CanvasRenderingContext2D, frame: ReplayFrame) {
+  const { tileSize } = boardStyle;
+  const { x: left, y: top, size } = boardView;
   context.fillStyle = boardStyle.background;
-  context.fillRect(0, 0, boardSize, boardSize);
+  context.fillRect(left, top, size, size);
+  context.fillStyle = boardStyle.tile;
+  context.beginPath();
+  for (let y = 0; y < size; y += tileSize) {
+    const start = y % (tileSize * 2) === 0 ? tileSize : 0;
+    for (let x = start; x < size; x += tileSize * 2) context.rect(left + x, top + y, tileSize, tileSize);
+  }
+  context.fill();
 
   for (const slot of frame.guides ?? []) {
     context.save();
@@ -34,9 +53,9 @@ function drawFrame(context: CanvasRenderingContext2D, frame: ReplayFrame) {
     context.rotate(slot.angle % 180 * Math.PI / 180);
     context.globalAlpha = 0.7;
     context.strokeStyle = boardStyle.guide;
-    context.lineWidth = 0.5;
+    context.lineWidth = boardStyle.guideWidth;
     context.lineCap = "round";
-    context.setLineDash([0.5, 1.3]);
+    context.setLineDash(boardStyle.guideDash);
     context.beginPath();
     context.moveTo(-matchHalfLength, 0);
     context.lineTo(matchHalfLength, 0);
@@ -72,7 +91,8 @@ export async function encodeReplay(timeline: ReplayTimeline, signal: AbortSignal
     throw new Error("Video recording is unavailable.");
   }
 
-  context.scale(videoSize / boardSize, videoSize / boardSize);
+  context.scale(videoSize / boardView.size, videoSize / boardView.size);
+  context.translate(-boardView.x, -boardView.y);
   const draw = (time: number) => drawFrame(context, frameAt(timeline, time));
   draw(0);
   const stream = canvas.captureStream(frameRate);
