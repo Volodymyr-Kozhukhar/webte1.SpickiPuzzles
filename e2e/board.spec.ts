@@ -59,11 +59,12 @@ async function expectMoves(page: Page, count: number) {
   await expect(page.getByText(`Prijaté ťahy: ${count}`, { exact: true })).toBeVisible();
 }
 
-async function placeFromList(page: Page, from: string, to: string) {
-  await page.locator("summary").filter({ hasText: /^Presun pomocou zoznamu$/ }).click();
-  await page.getByLabel("Zdrojový slot").selectOption(from);
-  await page.getByLabel("Cieľový slot").selectOption(to);
-  await page.getByRole("button", { name: "Presunúť", exact: true }).click();
+async function solvePlus(page: Page) {
+  await pickUp(page, 70, 63);
+  await page.keyboard.press("Shift");
+  await movePointer(page, 50, 50);
+  await page.mouse.up();
+  await expect(status(page)).toBeVisible();
 }
 
 test("the Slovak guide explains each input method and offers printing", async ({ page }) => {
@@ -74,6 +75,8 @@ test("the Slovak guide explains each input method and offers printing", async ({
   const toggle = page.getByRole("button", { name: "Návod", exact: true });
   const guide = page.getByRole("region", { name: "Návod na hru Zápalkové hlavolamy" });
 
+  await expect(page.locator(".header-actions").getByRole("button", { name: "Zapnúť gestá" })).toBeVisible();
+  await expect(page.locator(".board-card select")).toHaveCount(0);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(guide).toBeHidden();
   await expect(page.getByText(/^Potiahni zápalku na vyznačené miesto\./)).toHaveCount(0);
@@ -83,7 +86,6 @@ test("the Slovak guide explains each input method and offers printing", async ({
   await expect(guide.getByRole("heading", { name: "Myš", exact: true })).toBeVisible();
   await expect(guide.getByRole("heading", { name: "Klávesnica" })).toBeVisible();
   await expect(guide.getByText(/každé stlačenie klávesu Shift zápalku o 90°/)).toBeVisible();
-  await expect(guide.getByText("Presun pomocou zoznamu", { exact: true })).toBeVisible();
   await expect(guide.getByRole("heading", { name: "Dotyková obrazovka a gestá" })).toBeVisible();
   await expect(guide.getByText(/Naklonenie telefónu doľava.*Dve krátke zatrasenia/)).toBeVisible();
   await guide.getByRole("button", { name: "Vytlačiť návod" }).click();
@@ -119,15 +121,18 @@ test("the categories, guide, and board fit desktop, tablet, and narrow phone lay
   const guide = page.getByRole("region", { name: "Návod na hru Zápalkové hlavolamy" });
   const task = page.getByRole("heading", { name: "Oprav rovnosť s rímskymi číslami presunutím zápalky." });
 
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 320, height: 640 }]) {
+  for (const viewport of [
+    { width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 768, height: 1024 }, { width: 320, height: 640 },
+  ]) {
     await page.setViewportSize(viewport);
     const boardBox = (await board(page).boundingBox())!;
     const taskBox = (await task.boundingBox())!;
     expect(boardBox.x).toBeGreaterThanOrEqual(0);
     expect(boardBox.x + boardBox.width).toBeLessThanOrEqual(viewport.width);
     expect(boardBox.y + boardBox.height).toBeLessThanOrEqual(viewport.height);
-    if (viewport.width === 1440) {
+    if (viewport.width >= 1280) {
       expect(taskBox.x).toBeGreaterThan(boardBox.x + boardBox.width);
+      expect(boardBox.width).toBeGreaterThan(viewport.width === 1440 ? 690 : 500);
     } else {
       expect(taskBox.y + taskBox.height).toBeLessThan(boardBox.y);
     }
@@ -342,22 +347,14 @@ test("switching categories resets an unfinished attempt but reloading its page p
 
 test("a completed puzzle can be revisited, reset, skipped and solved again", async ({ page }) => {
   await openPuzzle(page, "logic-1", ["logic-2", "logic-3"]);
-  const previous = page.getByRole("button", { name: "Predchádzajúca úloha" });
+  const previous = page.getByRole("button", { name: "Späť", exact: true });
   const next = page.getByRole("button", { name: "Ďalšia úloha" });
   const watch = page.getByRole("button", { name: "Pozrieť video" });
 
-  async function solvePlus() {
-    await pickUp(page, 70, 63);
-    await page.keyboard.press("Shift");
-    await movePointer(page, 50, 50);
-    await page.mouse.up();
-    await expect(status(page)).toBeVisible();
-    await expect(next).toBeEnabled();
-  }
-
   await expect(previous).toBeDisabled();
   await expect(next).toBeDisabled();
-  await solvePlus();
+  await solvePlus(page);
+  await expect(next).toBeEnabled();
   const solvedRecording = await recordedHistory(page);
   await next.click();
   await expect(page.getByRole("heading", { name: "Vytvor zo zápaliek znak X." })).toBeVisible();
@@ -382,12 +379,13 @@ test("a completed puzzle can be revisited, reset, skipped and solved again", asy
 
   await previous.click();
   await expectMoves(page, 0);
-  await solvePlus();
+  await solvePlus(page);
+  await expect(next).toBeEnabled();
 });
 
 test("the hint and solution controls are disabled after solving and work again after reset", async ({ page }) => {
   await openPuzzle(page);
-  const hint = page.getByRole("button", { name: "Pomoc", exact: true });
+  const hint = page.getByRole("button", { name: "Nápoveda", exact: true });
   const solution = page.getByRole("button", { name: "Riešenie", exact: true });
   const watch = page.getByRole("button", { name: "Pozrieť video" });
   const close = page.getByRole("button", { name: "Zavrieť", exact: true });
@@ -534,7 +532,7 @@ test("video export falls back to WebM when MP4 recording is unavailable", async 
     MediaRecorder.isTypeSupported = type => !type.startsWith("video/mp4") && supported(type);
   });
   await openPuzzle(page);
-  await placeFromList(page, "spare", "target");
+  await solvePlus(page);
   await expect(status(page)).toBeVisible();
   await page.getByRole("button", { name: "Pozrieť video" }).click();
 
@@ -550,7 +548,7 @@ test("video export falls back to WebM when MP4 recording is unavailable", async 
 test("video failure shows an error without changing the solved attempt or blocking navigation", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(globalThis, "MediaRecorder", { value: undefined }));
   await openPuzzle(page, "logic-1", ["logic-2"]);
-  await placeFromList(page, "spare", "target");
+  await solvePlus(page);
   await expect(status(page)).toBeVisible();
   const saved = await recordedHistory(page);
   await page.getByRole("button", { name: "Pozrieť video" }).click();
@@ -579,27 +577,28 @@ test("the added seven-segment guide is available for a numeric move", async ({ p
 
 test("a Roman glyph guide can overlap the occupied vertical axis", async ({ page }) => {
   await openPuzzle(page, "roman-3");
-  await pickUp(page, 24.5, 50);
-  await expect(board(page).locator('.board-slot[transform="translate(7.5 50) rotate(0)"]')).toHaveCount(1);
+  await pickUp(page, 19.5, 50);
+  await expect(board(page).locator('.board-slot[transform="translate(2.5 50) rotate(0)"]')).toHaveCount(1);
   await page.keyboard.press("Shift");
-  await movePointer(page, 7.5, 50);
-  await expect(snapped(page)).toHaveAttribute("transform", "translate(7.5 50) rotate(180)");
+  await movePointer(page, 2.5, 50);
+  await expect(snapped(page)).toHaveAttribute("transform", "translate(2.5 50) rotate(180)");
   await page.mouse.up();
   await expectMoves(page, 1);
   expect(await history(page)).toEqual([{ from: "0-2-i", to: "0-0-bar:reverse" }]);
-  await expect(board(page).locator('g[transform^="translate(7.5 50)"]')).toHaveCount(2);
+  await expect(board(page).locator('g[transform^="translate(2.5 50)"]')).toHaveCount(2);
 });
 
-test("the slot list blocks both occupied directions and uses the reduced-motion placement", async ({ page }) => {
+test("the board omits the occupied axis and places a reversed match with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openPuzzle(page);
-  await page.locator("summary").filter({ hasText: /^Presun pomocou zoznamu$/ }).click();
-  await page.getByLabel("Zdrojový slot").selectOption("spare");
-  const destination = page.getByLabel("Cieľový slot");
-  await expect(destination.locator('option[value="fixed-0"], option[value="fixed-0:reverse"]')).toHaveCount(0);
-  await expect(destination.locator('option[value="target"], option[value="target:reverse"]')).toHaveCount(2);
-  await destination.selectOption("target:reverse");
-  await page.getByRole("button", { name: "Presunúť", exact: true }).click();
+  await pickUp(page, 70, 63);
+  await expect(board(page).locator('.board-slot[transform="translate(50 50) rotate(0)"]')).toHaveCount(0);
+  await expect(board(page).locator('.board-slot[transform="translate(50 50) rotate(90)"]')).toHaveCount(1);
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await movePointer(page, 50, 50);
+  await expect(snapped(page)).toHaveAttribute("transform", "translate(50 50) rotate(270)");
+  await page.mouse.up();
   await expect(status(page)).toBeVisible();
   expect(await history(page)).toEqual([{ from: "spare", to: "target:reverse" }]);
 });

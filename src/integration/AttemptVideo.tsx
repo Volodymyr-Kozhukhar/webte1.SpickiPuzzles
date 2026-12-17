@@ -45,7 +45,7 @@ export function AttemptVideo({ puzzle, attempt, disabled }: { puzzle: Puzzle; at
 
   return (
     <>
-      <button type="button" className="wide-action watch-video" disabled={disabled} onClick={prepare}>
+      <button type="button" className="wide-action icon-button watch-video" disabled={disabled} onClick={prepare}>
         <span className="play-symbol" aria-hidden="true" />
         Pozrieť video
       </button>

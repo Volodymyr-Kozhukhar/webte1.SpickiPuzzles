@@ -12,6 +12,7 @@
   --accent: #f0b27d;
   --accent-hover: #ffc696;
   --label: #e9c4a0;
+  --sage: #bfd2a4;
   --focus: #ffd499;
 }
 
@@ -27,14 +28,11 @@ body {
 }
 
 button,
-select,
-summary,
 .download-video {
   -webkit-tap-highlight-color: transparent;
 }
 
 button,
-select,
 .download-video {
   border: 1px solid var(--line);
   border-radius: 0.6rem;
@@ -46,7 +44,6 @@ select,
 }
 
 button,
-summary,
 .download-video {
   cursor: pointer;
 }
@@ -56,8 +53,7 @@ button,
   touch-action: manipulation;
 }
 
-button:disabled,
-select:disabled {
+button:disabled {
   color: var(--disabled);
   background: var(--panel-deep);
   cursor: default;
@@ -72,10 +68,6 @@ select:disabled {
   button:enabled:hover,
   .download-video:hover {
     background: var(--button-hover);
-  }
-
-  summary:hover {
-    color: var(--text);
   }
 }
 
@@ -136,11 +128,21 @@ select:disabled {
   font-size: clamp(0.83rem, 1.6vw, 1rem);
 }
 
-.guide-toggle {
+.header-actions {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: end;
+  gap: 0.45rem;
+}
+
+.icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.48rem;
+  gap: 0.4rem;
+}
+
+.guide-toggle {
   color: var(--label);
 }
 
@@ -151,11 +153,41 @@ select:disabled {
 .guide-symbol {
   display: grid;
   place-items: center;
-  inline-size: 1.2rem;
-  block-size: 1.2rem;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
   border: 1px solid currentColor;
   border-radius: 50%;
-  font-size: 0.75rem;
+  font-size: 0.68rem;
+}
+
+.action-symbol {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.phone-symbol {
+  inline-size: 0.63rem;
+  block-size: 0.95rem;
+  flex: none;
+  border: 1px solid currentColor;
+  border-block-end-width: 3px;
+  border-radius: 0.15rem;
+  transform: rotate(-15deg);
+}
+
+.gesture-button:not(:disabled),
+.hint-button:not(:disabled),
+.watch-video:not(:disabled) {
+  color: var(--sage);
+}
+
+.gesture-status {
+  grid-column: 1 / -1;
+  max-inline-size: 16rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
 .guide-content,
@@ -352,50 +384,6 @@ kbd {
   font-size: 1.2em;
 }
 
-.slot-controls {
-  margin-block-start: 0.4rem;
-}
-
-.slot-controls summary {
-  align-content: center;
-  padding-inline: 0.4rem;
-  min-block-size: 2.75rem;
-  border-radius: 0.45rem;
-  color: var(--muted);
-  font-size: 0.88rem;
-  font-weight: 650;
-}
-
-.slot-controls fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.65rem;
-  min-inline-size: 0;
-  margin: 0 0.15rem 0.2rem;
-  padding: 0.7rem;
-  border: 1px solid #8a6650;
-  border-radius: 0.55rem;
-}
-
-.slot-controls legend,
-.slot-controls label {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.slot-controls label {
-  flex: 1 1 10rem;
-  min-inline-size: 0;
-}
-
-.slot-controls select {
-  display: block;
-  inline-size: 100%;
-  margin-block-start: 0.2rem;
-  font-size: 1rem;
-}
-
 .task-controls {
   grid-area: controls;
   display: grid;
@@ -424,21 +412,14 @@ kbd {
   gap: 0.5rem;
 }
 
-.puzzle-actions + .puzzle-actions,
-.gesture-control {
+.puzzle-actions + .puzzle-actions {
   padding-block-start: 0.85rem;
   border-block-start: 1px solid var(--line);
 }
 
-.wide-action {
+.wide-action,
+.reset-button:nth-child(3) {
   grid-column: 1 / -1;
-}
-
-.watch-video {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
 }
 
 .play-symbol {
@@ -447,33 +428,91 @@ kbd {
   border-inline-end: 0;
 }
 
-.gesture-control button {
-  inline-size: 100%;
-}
-
-.gesture-control p {
-  color: var(--muted);
-  margin: 0.65rem 0 0;
-  font-size: 0.875rem;
-}
-
 @media (min-width: 58rem) {
   .game-shell {
-    max-inline-size: clamp(46rem, calc(100vh + 5rem), 75rem);
-    max-inline-size: clamp(46rem, calc(100dvh + 5rem), 75rem);
+    max-inline-size: clamp(46rem, calc(100vh + 14rem), 82rem);
+    max-inline-size: clamp(46rem, calc(100dvh + 14rem), 82rem);
   }
 
   .play-area {
     grid-template-areas: "board task" "board controls";
-    grid-template-columns: minmax(0, 1fr) minmax(17rem, 27%);
+    grid-template-columns: minmax(0, 1fr) clamp(17rem, 25vw, 19rem);
     grid-template-rows: auto 1fr;
     column-gap: clamp(1rem, 1.75vw, 1.4rem);
+  }
+}
+
+@media screen and (min-width: 58rem) and (hover: hover) and (pointer: fine) {
+  body {
+    background: radial-gradient(ellipse at top, #38271e, var(--page) 65%) fixed;
+  }
+
+  .game-shell {
+    row-gap: 0.85rem;
+    padding-block-start: clamp(0.8rem, 2vh, 1.35rem);
+  }
+
+  .game-brand h1 {
+    font-size: 2.65rem;
+  }
+
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-block-end: 0.65rem;
+    padding-block-end: 0.55rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .game-shell :is(button, .download-video) {
+    min-block-size: 2.25rem;
+    padding-block: 0.35rem;
+  }
+
+  .categories button {
+    gap: 0.5rem;
+    padding-inline: 0.65rem;
+    font-size: 0.875rem;
+  }
+
+  .category-symbol {
+    inline-size: 1.55rem;
+    block-size: 1.45rem;
+    font-size: 0.8rem;
+  }
+
+  .board-card {
+    box-shadow: 0 0.5rem 1.5rem #1b100d80;
+  }
+
+  .board-rotation {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .task-card {
+    border-block-start: 2px solid var(--accent);
+  }
+
+  .task-controls,
+  .puzzle-actions {
+    gap: 0.45rem;
+  }
+
+  .puzzle-actions + .puzzle-actions {
+    padding-block-start: 0.55rem;
   }
 }
 
 @media (max-width: 38rem) {
   .game-shell {
     column-gap: 0.5rem;
+  }
+
+  .header-actions {
+    grid-column: 1 / -1;
+    justify-content: start;
   }
 
   .categories button {
@@ -491,8 +530,7 @@ kbd {
     row-gap: 0.55rem;
   }
 
-  .game-brand img,
-  .guide-symbol {
+  .game-brand img {
     display: none;
   }
 

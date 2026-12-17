@@ -29,7 +29,7 @@ export function IntegrationApp() {
           <p>Presúvaj a otáčaj zápalky, aby si vyriešil hlavolam.</p>
         </div>
       </header>
-      <GameGuide />
+      <GameGuide><GestureControl game={game} /></GameGuide>
       <div className="game-interface game-content">
         <nav className="categories" aria-label="Kategórie úloh">
           {categories.map(category => (
@@ -57,19 +57,30 @@ export function IntegrationApp() {
               </p>}
               {state.view === "hint" && <p className="task-status" role="status">{puzzle.hint}</p>}
               {state.view === "solution" && <p className="task-status" role="status">Ukážka riešenia</p>}
-              <div className="puzzle-actions">
-                <button type="button" disabled={state.locked || state.solved} onClick={game.showHint}>Pomoc</button>
-                <button type="button" disabled={state.locked || state.solved} onClick={game.showSolution}>Riešenie</button>
-                {state.view && <button type="button" className="wide-action" onClick={game.closeView}>Zavrieť</button>}
-                <button type="button" className="wide-action" disabled={state.locked} onClick={game.reset}>Obnoviť úlohu</button>
+              <div className="puzzle-actions" role="group" aria-label="Pomoc s úlohou">
+                <button type="button" className="icon-button hint-button" disabled={state.locked || state.solved} onClick={game.showHint}>
+                  <span className="guide-symbol" aria-hidden="true">?</span> Nápoveda
+                </button>
+                <button type="button" className="icon-button" disabled={state.locked || state.solved} onClick={game.showSolution}>
+                  <span className="action-symbol" aria-hidden="true">✓</span> Riešenie
+                </button>
+                {state.view && <button type="button" className="icon-button" onClick={game.closeView}>
+                  <span className="action-symbol" aria-hidden="true">×</span> Zavrieť
+                </button>}
+                <button type="button" className="icon-button reset-button" disabled={state.locked} onClick={game.reset}>
+                  <span className="action-symbol" aria-hidden="true">↻</span> Obnoviť úlohu
+                </button>
               </div>
-              <div className="puzzle-actions">
-                <button type="button" disabled={state.locked || !state.canGoPrevious} onClick={game.previous}>Predchádzajúca úloha</button>
-                <button type="button" className="primary-button" disabled={state.locked || !state.canGoNext} onClick={game.next}>Ďalšia úloha</button>
+              <div className="puzzle-actions" role="group" aria-label="Navigácia medzi úlohami">
+                <button type="button" className="icon-button" disabled={state.locked || !state.canGoPrevious} onClick={game.previous}>
+                  <span className="action-symbol" aria-hidden="true">←</span> Späť
+                </button>
+                <button type="button" className="icon-button primary-button" disabled={state.locked || !state.canGoNext} onClick={game.next}>
+                  Ďalšia úloha <span className="action-symbol" aria-hidden="true">→</span>
+                </button>
                 {attempt.history.length > 0 && <AttemptVideo key={puzzle.id} puzzle={puzzle} attempt={attempt}
                   disabled={state.locked || state.view === "solution"} />}
               </div>
-              <GestureControl game={game} />
             </div>
           </section>
         ) : <p>Vyber kategóriu a začni hrať.</p>}

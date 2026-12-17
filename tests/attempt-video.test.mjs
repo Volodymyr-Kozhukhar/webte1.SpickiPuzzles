@@ -102,6 +102,18 @@ test("older histories replay transfers from the initial layout in move order", (
   assert.deepEqual(frameAt(timeline, timeline.length).matches.map(slot => slot.id), ["cross-horizontal", "cross-diagonal"]);
 });
 
+test("saved drag paths stay aligned when their catalog slots move", () => {
+  const updated = {
+    ...puzzle,
+    slots: puzzle.slots.map(slot => slot.id === from.id ? { ...slot, x: from.x + 5 }
+      : slot.id === to.id ? { ...slot, x: to.x - 3 } : slot),
+  };
+  const [step] = buildReplay(updated, [move]).steps;
+  assert.equal(step.drag[0].pose.x, from.x + 5);
+  assert.ok(Math.abs(step.drag[1].pose.x - (65 + 7 / 3)) < 0.000001);
+  assert.equal(step.drag.at(-1).pose.x, to.x - 3);
+});
+
 test("replay shortens long drags and interpolates a turn through zero degrees", () => {
   const samples = Array.from({ length: 60 }, (_, index) => [index * 1_000, index === 0 ? 75 : 65, 75, index === 0 ? 350 : 10]);
   samples.push([60_000, 50, 50, 90]);

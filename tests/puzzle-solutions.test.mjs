@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { matchHalfLength } from "../src/integration/boardGeometry.ts";
+import { boardView, matchHalfLength, matchStyle } from "../src/integration/boardGeometry.ts";
 import { readCatalog } from "../src/game/catalog.ts";
 import { commitMove, isSolved, startAttempt } from "../src/game/engine.ts";
 
@@ -108,6 +108,33 @@ test("all one-transfer Arabic and Roman layouts are checked against their actual
         assert.ok(moved, `${entry.id}: ${from} → ${to.id}`);
         assert.equal(isSolved(puzzle, moved), hasTrueEquation(entry.category, moved.occupied),
           `${entry.id}: ${from} → ${to.id}`);
+      }
+    }
+  }
+});
+
+test("Roman equations leave space between symbols and keep every slot inside the board", () => {
+  const { shaft, head } = matchStyle;
+  const reach = slot => {
+    const horizontal = Math.abs(Math.cos(slot.angle * Math.PI / 180));
+    return Math.max(head.x * horizontal + head.radius + head.outlineWidth / 2,
+      ...shaft.map(line => Math.max(Math.abs(line.from), Math.abs(line.to)) * horizontal + line.width / 2));
+  };
+  const groupOf = slot => slot.id.startsWith("operator-") ? 1 : Number(slot.id[0]);
+
+  for (const puzzle of catalog.filter(entry => entry.category === "roman")) {
+    for (const slot of puzzle.slots) {
+      assert.ok(slot.x - reach(slot) >= boardView.x && slot.x + reach(slot) <= boardView.x + boardView.size,
+        `${puzzle.id}: ${slot.id} fits on the board`);
+    }
+
+    for (const layout of [puzzle.initial, ...puzzle.solutions]) {
+      const groups = Array.from({ length: 5 }, (_, group) =>
+        puzzle.slots.filter(slot => groupOf(slot) === group && layout.includes(slot.id)));
+      for (let group = 1; group < groups.length; group++) {
+        const previousRight = Math.max(...groups[group - 1].map(slot => slot.x + reach(slot)));
+        const nextLeft = Math.min(...groups[group].map(slot => slot.x - reach(slot)));
+        assert.ok(nextLeft - previousRight >= 0.5, `${puzzle.id}: groups ${group - 1} and ${group} have a visible gap`);
       }
     }
   }

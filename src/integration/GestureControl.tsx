@@ -24,15 +24,16 @@ export function GestureControl({ game }: { game: GameController }) {
   }
 
   return (
-    <div className="gesture-control">
-      <button type="button" disabled={requesting} onClick={enabled ? () => setPermission(null) : enable}>
+    <>
+      <button type="button" className="icon-button gesture-button" disabled={requesting} onClick={enabled ? () => setPermission(null) : enable}>
+        <span className="phone-symbol" aria-hidden="true" />
         {enabled ? "Vypnúť gestá" : "Zapnúť gestá"}
       </button>
-      {permission && <p role="status">
+      {permission && <p className="gesture-status" role="status">
         {permission.orientation && "Naklonenie doľava ukáže riešenie. "}
         {permission.motion && "Dve krátke zatrasenia obnovia úlohu."}
         {!enabled && "Snímače nie sú dostupné alebo povolené."}
       </p>}
-    </div>
+    </>
   );
 }

@@ -26,7 +26,7 @@ export type ReplayFrame = {
   moving?: MatchPose;
 };
 
-function prepareDrag(samples: readonly DragSample[]): TimedPose[] {
+function prepareDrag(samples: readonly DragSample[], from: Slot, to: Slot): TimedPose[] {
   if (samples.length < 2) return [];
 
   let time = 0;
@@ -39,7 +39,20 @@ function prepareDrag(samples: readonly DragSample[]): TimedPose[] {
     return { time, pose: { x, y, angle } };
   });
   const scale = Math.min(8_000, Math.max(300, time)) / time;
-  return frames.map(frame => ({ ...frame, time: frame.time * scale }));
+  const first = frames[0].pose;
+  const last = frames[frames.length - 1].pose;
+  return frames.map(frame => {
+    // Keep saved paths aligned when a catalog update moves their slots.
+    const progress = frame.time / time;
+    return {
+      time: frame.time * scale,
+      pose: {
+        ...frame.pose,
+        x: frame.pose.x + (from.x - first.x) * (1 - progress) + (to.x - last.x) * progress,
+        y: frame.pose.y + (from.y - first.y) * (1 - progress) + (to.y - last.y) * progress,
+      },
+    };
+  });
 }
 
 export function buildReplay(puzzle: Puzzle, history: readonly Readonly<RecordedMove>[]): ReplayTimeline {
@@ -54,7 +67,7 @@ export function buildReplay(puzzle: Puzzle, history: readonly Readonly<RecordedM
     const next = commitMove(puzzle, attempt, move);
     if (!from || !to || !next) throw new Error("Invalid move in attempt replay.");
 
-    const drag = prepareDrag(move.drag ?? []);
+    const drag = prepareDrag(move.drag ?? [], from, to);
     const placeAt = time + (drag.at(-1)?.time ?? 0);
     const guides = drag.length ? guideSlots(puzzle.slots.filter(slot => canMove(puzzle, attempt, { from: from.id, to: slot.id }))) : [];
     steps.push({ start: time, placeAt, end: placeAt + transferDuration, from, to, drag, guides,

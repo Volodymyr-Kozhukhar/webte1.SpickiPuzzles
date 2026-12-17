@@ -11,8 +11,6 @@ Follow the [setup instructions](../README.md) with Node.js 24 or newer. On the i
 3. Release the match. An accepted move increases the move count. A correct solution marks the puzzle solved and enables **Ďalšia úloha** (Next puzzle).
 4. Reload. The same puzzle, layout, and move should still be there.
 
-The slot selectors under **Presun pomocou zoznamu** (Move by list) offer a keyboard-accessible alternative. For the plus-sign puzzle, choose `spare` as the source and `target` as the destination.
-
 ## Source map
 
 | File | Responsibility |
@@ -55,7 +53,7 @@ The browser stores a versioned snapshot under `spickipuzzles.progress` in `local
 
 Each category has its own shuffled queue and navigation history. Back and forward restore the most recent attempt for each visited puzzle. The next unvisited puzzle comes from the queue, which completes before a new shuffled cycle begins. Switching categories clears unfinished attempts in the category the player leaves. Opening a hint or solution leaves the attempt and history intact. Reset clears the current layout and move history. A puzzle ID stays unlocked once solved, including after reload and across shuffled cycles. Older saves restore the active puzzle and its queue. Navigation history starts with the visits recorded from this version onwards.
 
-Each accepted move can carry optional `drag` samples alongside its source and target IDs. The board samples the preview from pickup to drop and preserves rotation changes. The controller stores the samples at placement with the move. Older moves and moves made with the slot selectors replay using the shared transfer animation. Invalid samples are discarded without losing the underlying move.
+Each accepted move can carry optional `drag` samples alongside its source and target IDs. The board samples the preview from pickup to drop and preserves rotation changes. The controller stores the samples at placement with the move. Moves without drag samples replay using the shared transfer animation. Invalid samples are discarded without losing the underlying move.
 
 **Pozrieť video** uses `puzzle.initial` and `attempt.history` to rebuild the replay locally. Long pauses are shortened. The canvas uses the same match geometry and transfer animation as the live board. The browser encodes the result on demand as MP4 or WebM. View or download an unfinished attempt before resetting it or changing categories.
 

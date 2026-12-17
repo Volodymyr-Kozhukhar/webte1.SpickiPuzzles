@@ -13,11 +13,11 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. Select a category and drag a match toward a marked slot. Each press of Shift turns the match 90° clockwise. Left Arrow or A turns it 45° counterclockwise. Right Arrow, D, or Space turns it 45° clockwise. Hold a 45° rotation key to repeat the turn. A free position accepts either head direction. On a touchscreen, tap a match to select it and use the rotation buttons before dragging. **Presun pomocou zoznamu** opens the keyboard-accessible slot selectors. The screen also provides hints, solution previews, and attempt reset.
+Open the address printed by Vite. Select a category and drag a match toward a marked slot. Each press of Shift turns the match 90° clockwise. Left Arrow or A turns it 45° counterclockwise. Right Arrow, D, or Space turns it 45° clockwise. Hold a 45° rotation key to repeat the turn. A free position accepts either head direction. On a touchscreen, tap a match to select it and use the rotation buttons before dragging. The screen also provides hints, solution previews, and attempt reset.
 
-Switching categories clears unfinished moves in the category you leave. **Predchádzajúca úloha** opens the previous visited puzzle in that category. **Ďalšia úloha** becomes available after solving the puzzle once and stays available after resetting it.
+Switching categories clears unfinished moves in the category you leave. **Späť** opens the previous visited puzzle in that category. **Ďalšia úloha** becomes available after solving the puzzle once and stays available after resetting it.
 
-**Návod** opens the Slovak instructions for mouse, keyboard, touch, and phone gestures. **Vytlačiť návod** prints the instructions.
+**Návod** opens the Slovak instructions for mouse, keyboard, touch, and phone gestures. **Vytlačiť návod** prints the instructions. Use **Zapnúť gestá** next to **Návod** to enable the phone sensors.
 
 After the first accepted move, **Pozrieť video** renders a replay of the current attempt. Use the video player to watch it and **Stiahnuť video** to download the MP4 or WebM file. Reset starts a new recording. Revisiting a puzzle in the same category restores its saved attempt.
 

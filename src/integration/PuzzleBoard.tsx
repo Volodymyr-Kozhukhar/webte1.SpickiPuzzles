@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { GameController } from "../game/controller";
 import { placementKey } from "../game/slotGeometry";
-import type { Attempt, Move, Puzzle, RecordedMove, Slot } from "../game/types";
+import type { Attempt, Puzzle, RecordedMove, Slot } from "../game/types";
 import { boardStyle, boardView, guideSlots, isOnBoard, matchHalfLength, matchStyle, pickMatch, snapMatch, transferDuration, transferPose } from "./boardGeometry";
 import type { MatchPose, Point } from "./boardGeometry";
 import { createDragRecording } from "./dragRecording";
@@ -51,46 +51,6 @@ function Match({ pose, className }: { pose: MatchPose; className?: string }) {
       <circle cx={head.x} r={head.radius} fill={head.fill} stroke={head.outline} strokeWidth={head.outlineWidth} />
       <line x1={gleam.from} x2={gleam.to} y1={gleam.y} y2={gleam.y} stroke={gleam.color} strokeWidth={gleam.width} />
     </g>
-  );
-}
-
-function MoveControls({ puzzle, attempt, disabled, game, onMove }: Omit<BoardProps, "layout"> & {
-  onMove: (move: Move) => boolean;
-}) {
-  const [pickedFrom, setPickedFrom] = useState("");
-  const [pickedTo, setPickedTo] = useState("");
-  const from = attempt.occupied.includes(pickedFrom) ? pickedFrom : "";
-  const targets = useMemo(() => from && !disabled ? availableSlots(game, puzzle, from) : [],
-    [attempt, disabled, from, game, puzzle]);
-  const to = targets.some(slot => slot.id === pickedTo) ? pickedTo : "";
-  const move = { from, to };
-
-  function place() {
-    if (!onMove(move)) return;
-    setPickedFrom("");
-    setPickedTo("");
-  }
-
-  return (
-    <details className="slot-controls">
-      <summary>Presun pomocou zoznamu</summary>
-      <fieldset disabled={disabled}>
-        <legend>Presun zápalky</legend>
-        <label>Zdrojový slot
-          <select value={from} onChange={event => setPickedFrom(event.target.value)}>
-            <option value="">Vyber zápalku</option>
-            {attempt.occupied.map(id => <option key={id}>{id}</option>)}
-          </select>
-        </label>
-        <label>Cieľový slot
-          <select value={to} disabled={!from} onChange={event => setPickedTo(event.target.value)}>
-            <option value="">Vyber voľný slot</option>
-            {targets.map(slot => <option key={slot.id} value={slot.id}>{slot.id} ({slot.angle}°)</option>)}
-          </select>
-        </label>
-        <button type="button" disabled={!game.canPreview(move)} onClick={place}>Presunúť</button>
-      </fieldset>
-    </details>
   );
 }
 
@@ -322,8 +282,6 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
         <button type="button" disabled={!selected} onClick={() => rotate(-45)}><span aria-hidden="true">↶</span> Otočiť doľava</button>
         <button type="button" disabled={!selected} onClick={() => rotate(45)}><span aria-hidden="true">↷</span> Otočiť doprava</button>
       </div>
-      <MoveControls puzzle={puzzle} attempt={attempt} disabled={disabled || Boolean(currentDrag)}
-        game={game} onMove={animateMove} />
     </>
   );
 }
