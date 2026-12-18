@@ -38,7 +38,8 @@ function fakeBrowser(t, {
     lineTo() {},
     rect() {},
     stroke() {},
-    arc() { drawings.at(-1).matchOpacities.push(this.globalAlpha); },
+    quadraticCurveTo() {},
+    closePath() { drawings.at(-1).matchOpacities.push(this.globalAlpha); },
     fill() {},
   };
   const document = new EventTarget();
@@ -119,7 +120,7 @@ test("the encoder prefers MP4, combines nonempty chunks, and releases its track"
   const pending = encodeReplay(timeline, new AbortController().signal);
   assert.deepEqual(browser.attempts.map(recorder => recorder.requestedType), ["video/mp4"]);
   const [capture] = browser.captures;
-  assert.deepEqual([capture.width, capture.height, capture.frameRate], [640, 640, 30]);
+  assert.deepEqual([capture.width, capture.height, capture.frameRate], [640, 406, 30]);
 
   browser.finishFrames();
   const video = await pending;

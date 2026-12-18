@@ -13,8 +13,6 @@ const labels: Record<Category, string> = {
   roman: "Rímske čísla",
   logic: "Logické úlohy",
 };
-const symbols: Record<Category, string> = { numeric: "1+2", roman: "Ⅳ", logic: "✦" };
-
 export function IntegrationApp() {
   const { game, state } = useGame(puzzles);
   const { puzzle, attempt } = state;
@@ -26,7 +24,7 @@ export function IntegrationApp() {
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="56" height="56" />
         <div>
           <h1>Zápalkové hlavolamy</h1>
-          <p>Presúvaj a otáčaj zápalky, aby si vyriešil hlavolam.</p>
+          <p>Presúvaj a otáčaj zápalky</p>
         </div>
       </header>
       <GameGuide><GestureControl game={game} /></GameGuide>
@@ -35,7 +33,6 @@ export function IntegrationApp() {
           {categories.map(category => (
             <button key={category} type="button" disabled={state.locked}
               aria-pressed={state.category === category} onClick={() => game.select(category)}>
-              <span className="category-symbol" aria-hidden="true">{symbols[category]}</span>
               {labels[category]}
             </button>
           ))}
@@ -58,11 +55,13 @@ export function IntegrationApp() {
               {state.view === "hint" && <p className="task-status" role="status">{puzzle.hint}</p>}
               {state.view === "solution" && <p className="task-status" role="status">Ukážka riešenia</p>}
               <div className="puzzle-actions" role="group" aria-label="Pomoc s úlohou">
-                <button type="button" className="icon-button hint-button" disabled={state.locked || state.solved} onClick={game.showHint}>
+                <button type="button" className="icon-button" aria-pressed={state.view === "hint"}
+                  disabled={state.locked || state.solved} onClick={game.showHint}>
                   <span className="guide-symbol" aria-hidden="true">?</span> Nápoveda
                 </button>
-                <button type="button" className="icon-button" disabled={state.locked || state.solved} onClick={game.showSolution}>
-                  <span className="action-symbol" aria-hidden="true">✓</span> Riešenie
+                <button type="button" className="icon-button" aria-pressed={state.view === "solution"}
+                  disabled={state.locked || state.solved} onClick={game.showSolution}>
+                  <span className="action-symbol" aria-hidden="true">⊙</span> Riešenie
                 </button>
                 {state.view && <button type="button" className="icon-button" onClick={game.closeView}>
                   <span className="action-symbol" aria-hidden="true">×</span> Zavrieť
@@ -71,7 +70,7 @@ export function IntegrationApp() {
                   <span className="action-symbol" aria-hidden="true">↻</span> Obnoviť úlohu
                 </button>
               </div>
-              <div className="puzzle-actions" role="group" aria-label="Navigácia medzi úlohami">
+              <div className="puzzle-actions puzzle-navigation" role="group" aria-label="Navigácia medzi úlohami">
                 <button type="button" className="icon-button" disabled={state.locked || !state.canGoPrevious} onClick={game.previous}>
                   <span className="action-symbol" aria-hidden="true">←</span> Späť
                 </button>

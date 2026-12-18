@@ -117,14 +117,15 @@ test("Roman equations leave space between symbols and keep every slot inside the
   const { shaft, head } = matchStyle;
   const reach = slot => {
     const horizontal = Math.abs(Math.cos(slot.angle * Math.PI / 180));
-    return Math.max(head.x * horizontal + head.radius + head.outlineWidth / 2,
+    const headReach = Math.hypot(head.radiusX * horizontal, head.radiusY * Math.sin(slot.angle * Math.PI / 180));
+    return Math.max(head.x * horizontal + headReach + head.outlineWidth / 2,
       ...shaft.map(line => Math.max(Math.abs(line.from), Math.abs(line.to)) * horizontal + line.width / 2));
   };
   const groupOf = slot => slot.id.startsWith("operator-") ? 1 : Number(slot.id[0]);
 
   for (const puzzle of catalog.filter(entry => entry.category === "roman")) {
     for (const slot of puzzle.slots) {
-      assert.ok(slot.x - reach(slot) >= boardView.x && slot.x + reach(slot) <= boardView.x + boardView.size,
+      assert.ok(slot.x - reach(slot) >= boardView.x && slot.x + reach(slot) <= boardView.x + boardView.width,
         `${puzzle.id}: ${slot.id} fits on the board`);
     }
 

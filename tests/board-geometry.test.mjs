@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boardView, matchStyle, pickMatch, snapMatch, isOnBoard, transferPose } from "../src/integration/boardGeometry.ts";
+import { boardView, fitBoardView, matchStyle, pickMatch, snapMatch, isOnBoard, transferPose } from "../src/integration/boardGeometry.ts";
 import { orientationKey, placementKey } from "../src/game/slotGeometry.ts";
 
 const horizontal = { id: "horizontal", x: 50, y: 50, angle: 0 };
@@ -8,20 +8,21 @@ const vertical = { ...horizontal, id: "vertical", angle: 90 };
 const reversed = { ...horizontal, id: "reversed", angle: 180 };
 
 test("board coordinates include the edges and reject points outside them", () => {
-  const { x, y, size } = boardView;
-  for (const point of [{ x, y }, { x: x + size, y: y + size }, horizontal]) {
+  const { x, y, width, height } = boardView;
+  for (const point of [{ x, y }, { x: x + width, y: y + height }, horizontal]) {
     assert.ok(isOnBoard(point));
   }
-  for (const point of [{ x: x - 0.01, y: 50 }, { x: 50, y: y + size + 0.01 }]) {
+  for (const point of [{ x: x - 0.01, y: 50 }, { x: 50, y: y + height + 0.01 }]) {
     assert.equal(isOnBoard(point), false);
   }
 });
 
-test("the fixed board leaves room for a match head beyond any valid slot center", () => {
-  const { x, radius, outlineWidth } = matchStyle.head;
-  const reach = x + radius + outlineWidth / 2;
-  assert.ok(isOnBoard({ x: -reach, y: -reach }));
-  assert.ok(isOnBoard({ x: 100 + reach, y: 100 + reach }));
+test("the board expands for new slots near the top and bottom", () => {
+  const { x, radiusX, outlineWidth } = matchStyle.head;
+  const reach = x + radiusX + outlineWidth / 2;
+  const view = fitBoardView([{ x: 0, y: 0 }, { x: 100, y: 100 }]);
+  assert.ok(view.x <= -reach && view.y <= -reach);
+  assert.ok(view.x + view.width >= 100 + reach && view.y + view.height >= 100 + reach);
 });
 
 test("picking uses the nearest shaft and the visible top match at a crossing", () => {
@@ -30,7 +31,9 @@ test("picking uses the nearest shaft and the visible top match at a crossing", (
   assert.equal(pickMatch(slots, { x: 50, y: 45 }, 2), vertical);
   assert.equal(pickMatch(slots, { x: 50, y: 50 }, 2), vertical);
   assert.equal(pickMatch(slots, { x: 57, y: 50 }, 2), horizontal);
-  assert.equal(pickMatch(slots, { x: 57.01, y: 50 }, 2), undefined);
+  assert.equal(pickMatch(slots, { x: 58, y: 50 }, 2), horizontal);
+  assert.equal(pickMatch(slots, { x: 58.5, y: 50 }, 2), undefined);
+  assert.equal(pickMatch([reversed], { x: 42, y: 50 }, 2), reversed);
   assert.equal(pickMatch(slots, { x: 59, y: 50 }, 5), horizontal);
 });
 

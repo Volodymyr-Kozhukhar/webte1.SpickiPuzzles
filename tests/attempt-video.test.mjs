@@ -81,6 +81,7 @@ test("replay shows the captured rotation followed by the same transfer as live p
   assert.deepEqual(frameAt(timeline, 0).matches.map(slot => slot.id), ["cross-horizontal", "spare"]);
   const pickup = frameAt(timeline, step.start);
   assert.equal(pickup.picked, "spare");
+  assert.equal(pickup.movingOrigin, `${puzzle.id}:spare`);
   assert.deepEqual(pickup.preview, { x: 75, y: 75, angle: 0 });
   assert.ok(pickup.guides.some(slot => slot.id === "cross-vertical"));
   const turned = frameAt(timeline, step.start + 150);
@@ -89,7 +90,9 @@ test("replay shows the captured rotation followed by the same transfer as live p
   const transfer = frameAt(timeline, (step.placeAt + step.end) / 2);
   assert.deepEqual(transfer.matches.map(slot => slot.id), ["cross-horizontal"]);
   assert.deepEqual(transfer.moving, transferPose(from, to, 0.5));
+  assert.equal(transfer.movingOrigin, pickup.movingOrigin);
   assert.deepEqual(frameAt(timeline, timeline.length).matches.map(slot => slot.id), ["cross-horizontal", "cross-vertical"]);
+  assert.equal(timeline.final.find(slot => slot.id === to.id).origin, pickup.movingOrigin);
 });
 
 test("older histories replay transfers from the initial layout in move order", () => {

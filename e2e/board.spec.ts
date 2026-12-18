@@ -157,7 +157,7 @@ test("switching categories keeps the board and match scale fixed on a phone", as
     return { width, height, viewBox: svg.getAttribute("viewBox"), scale: svg.getScreenCTM()!.a };
   });
   const roman = await measure();
-  expect(roman.width).toBeCloseTo(roman.height);
+  expect(roman.width).toBeGreaterThan(roman.height);
 
   for (const name of ["Číselné rovnosti", "Logické úlohy"]) {
     const category = page.getByRole("button", { name });
@@ -276,7 +276,12 @@ test("an accepted transfer locks input until arrival and persists the chosen hea
   await openPuzzle(page);
   await page.clock.pauseAt(new Date("2026-12-11T12:01:00Z"));
 
+  const originalHead = board(page).locator('g[transform="translate(70 63) rotate(0)"] path');
+  const headPath = await originalHead.getAttribute("d");
+  expect(headPath).toBeTruthy();
+  await expect(board(page).locator('g[transform="translate(50 50) rotate(0)"] path')).not.toHaveAttribute("d", headPath!);
   await pickUp(page, 70, 63);
+  await expect(preview(page).locator("path")).toHaveAttribute("d", headPath!);
   for (let turn = 0; turn < 3; turn++) await page.keyboard.press("Shift");
   await movePointer(page, 50, 50);
   await expect(snapped(page)).toHaveAttribute("transform", "translate(50 50) rotate(270)");
@@ -300,7 +305,7 @@ test("an accepted transfer locks input until arrival and persists the chosen hea
   await page.reload();
   await expectMoves(page, 1);
   await expect(status(page)).toBeVisible();
-  await expect(board(page).locator('g[transform="translate(50 50) rotate(270)"]')).toHaveCount(1);
+  await expect(board(page).locator('g[transform="translate(50 50) rotate(270)"] path')).toHaveAttribute("d", headPath!);
 });
 
 test("the X made in two moves near the lower match survives reload", async ({ page }) => {
@@ -491,7 +496,7 @@ test("an attempt video includes moves before reload and can be played and downlo
     const { x, y, width, height } = (element as SVGSVGElement).viewBox.baseVal;
     return { x, y, width, height };
   });
-  const { upper, lower, row, column } = await video.evaluate((element, view) => {
+  const { upper, lower, paper } = await video.evaluate((element, view) => {
     const player = element as HTMLVideoElement;
     const canvas = document.createElement("canvas");
     canvas.width = player.videoWidth;
@@ -501,19 +506,18 @@ test("an attempt video includes moves before reload and can be played and downlo
     const greenAt = (x: number, y: number) => context.getImageData(x, y, 1, 1).data[1];
     const greenAtSlot = (x: number, y: number) => greenAt(
       (x - view.x) * canvas.width / view.width, (y - view.y) * canvas.height / view.height);
-    const centers = Array.from({ length: 8 }, (_, index) => (index + 0.5) * canvas.width / 8);
     return {
       upper: greenAtSlot(50, 50),
       lower: greenAtSlot(70, 63),
-      row: centers.map(x => greenAt(x, centers[0])),
-      column: centers.map(y => greenAt(centers[0], y)),
+      paper: [0.125, 0.375, 0.625, 0.875].flatMap(fraction => [
+        greenAt(fraction * canvas.width, canvas.height / 8),
+        greenAt(canvas.width / 8, fraction * canvas.height),
+      ]),
     };
   }, view);
   expect(upper - lower).toBeGreaterThan(50);
-  for (const stripe of [row, column]) {
-    const midpoint = (stripe[0] + stripe[1]) / 2;
-    expect(stripe.map(green => green > midpoint)).toEqual([true, false, true, false, true, false, true, false]);
-  }
+  expect(Math.min(...paper)).toBeGreaterThan(200);
+  expect(Math.max(...paper) - Math.min(...paper)).toBeLessThan(8);
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

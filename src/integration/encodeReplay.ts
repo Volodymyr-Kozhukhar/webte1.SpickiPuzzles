@@ -2,8 +2,9 @@ import { boardStyle, boardView, matchHalfLength, matchStyle } from "./boardGeome
 import type { MatchPose } from "./boardGeometry.ts";
 import { frameAt } from "./replayTimeline.ts";
 import type { ReplayFrame, ReplayTimeline } from "./replayTimeline.ts";
+import { matchAppearance } from "./matchAppearance.ts";
 
-const videoSize = 640;
+const videoWidth = 640;
 const frameRate = 30;
 
 function drawMatchStroke(context: CanvasRenderingContext2D, { from, to, y, width, color }: typeof matchStyle.gleam) {
@@ -15,37 +16,34 @@ function drawMatchStroke(context: CanvasRenderingContext2D, { from, to, y, width
   context.stroke();
 }
 
-function drawMatch(context: CanvasRenderingContext2D, pose: MatchPose, opacity = 1) {
+function drawMatch(context: CanvasRenderingContext2D, pose: MatchPose, origin: string, opacity = 1) {
   const { shaft, head, gleam } = matchStyle;
+  const { start, curves, fill, wood, specks } = matchAppearance(origin);
   context.save();
   context.globalAlpha = opacity;
   context.translate(pose.x, pose.y);
   context.rotate(pose.angle * Math.PI / 180);
   context.lineCap = "round";
   for (const stroke of shaft) drawMatchStroke(context, stroke);
-  context.fillStyle = head.fill;
+  for (const stroke of wood) drawMatchStroke(context, stroke);
+  context.fillStyle = fill;
   context.strokeStyle = head.outline;
   context.lineWidth = head.outlineWidth;
   context.beginPath();
-  context.arc(head.x, 0, head.radius, 0, Math.PI * 2);
+  context.moveTo(...start);
+  for (const [control, end] of curves) context.quadraticCurveTo(...control, ...end);
+  context.closePath();
   context.fill();
   context.stroke();
   drawMatchStroke(context, gleam);
+  for (const stroke of specks) drawMatchStroke(context, stroke);
   context.restore();
 }
 
 function drawFrame(context: CanvasRenderingContext2D, frame: ReplayFrame) {
-  const { tileSize } = boardStyle;
-  const { x: left, y: top, size } = boardView;
+  const { x, y, width, height } = boardView;
   context.fillStyle = boardStyle.background;
-  context.fillRect(left, top, size, size);
-  context.fillStyle = boardStyle.tile;
-  context.beginPath();
-  for (let y = 0; y < size; y += tileSize) {
-    const start = y % (tileSize * 2) === 0 ? tileSize : 0;
-    for (let x = start; x < size; x += tileSize * 2) context.rect(left + x, top + y, tileSize, tileSize);
-  }
-  context.fill();
+  context.fillRect(x, y, width, height);
 
   for (const slot of frame.guides ?? []) {
     context.save();
@@ -63,9 +61,9 @@ function drawFrame(context: CanvasRenderingContext2D, frame: ReplayFrame) {
     context.restore();
   }
 
-  for (const slot of frame.matches) drawMatch(context, slot, slot.id === frame.picked ? 0.65 : 1);
-  if (frame.preview) drawMatch(context, frame.preview, 0.55);
-  if (frame.moving) drawMatch(context, frame.moving);
+  for (const slot of frame.matches) drawMatch(context, slot, slot.origin, slot.id === frame.picked ? 0.65 : 1);
+  if (frame.preview && frame.movingOrigin) drawMatch(context, frame.preview, frame.movingOrigin, 0.55);
+  if (frame.moving && frame.movingOrigin) drawMatch(context, frame.moving, frame.movingOrigin);
 }
 
 function startRecorder(stream: MediaStream): MediaRecorder {
@@ -85,13 +83,14 @@ function startRecorder(stream: MediaStream): MediaRecorder {
 export async function encodeReplay(timeline: ReplayTimeline, signal: AbortSignal): Promise<Blob> {
   signal.throwIfAborted();
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = videoSize;
+  canvas.width = videoWidth;
+  canvas.height = Math.ceil(videoWidth * boardView.height / boardView.width / 2) * 2;
   const context = canvas.getContext("2d", { alpha: false });
   if (!context || !canvas.captureStream || typeof MediaRecorder !== "function") {
     throw new Error("Video recording is unavailable.");
   }
 
-  context.scale(videoSize / boardView.size, videoSize / boardView.size);
+  context.scale(canvas.width / boardView.width, canvas.height / boardView.height);
   context.translate(-boardView.x, -boardView.y);
   const draw = (time: number) => drawFrame(context, frameAt(timeline, time));
   draw(0);

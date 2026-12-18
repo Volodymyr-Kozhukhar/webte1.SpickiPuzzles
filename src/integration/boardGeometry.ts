@@ -1,33 +1,43 @@
 import type { Slot } from "../game/types";
 import { placementKey } from "../game/slotGeometry.ts";
+import catalog from "../game/puzzles.json" with { type: "json" };
 
 export type Point = { x: number; y: number };
 export type MatchPose = Point & { angle: number };
 
-const edgePadding = 6;
-const tilesPerSide = 8;
+const edgePadding = 7;
+export function fitBoardView(slots: readonly Point[]) {
+  let top = 14;
+  let bottom = 86;
+  for (const slot of slots) {
+    top = Math.min(top, Math.floor(slot.y - edgePadding));
+    bottom = Math.max(bottom, Math.ceil(slot.y + edgePadding));
+  }
+  return { x: -edgePadding, y: top, width: 100 + 2 * edgePadding, height: bottom - top };
+}
 
-export const boardView = { x: -edgePadding, y: -edgePadding, size: 100 + 2 * edgePadding };
+export const boardView = fitBoardView(catalog.flatMap(puzzle => puzzle.slots));
 export const matchHalfLength = 5;
 export const transferDuration = 200;
 export const boardStyle = {
-  background: "#efd8b5",
-  tile: "#e7c9a4",
-  tileSize: boardView.size / tilesPerSide,
+  background: "#ede0c6",
   guide: "#785038",
   guideWidth: 0.6,
   guideDash: [0.65, 1.25],
 };
 export const matchStyle = {
   shaft: [
-    { from: -4.55, to: 4.25, y: 0, width: 1.9, color: "#49271e" },
-    { from: -4.55, to: 4.25, y: -0.07, width: 1.2, color: "#cc8748" },
-    { from: -4.55, to: 3.5, y: -0.35, width: 0.35, color: "#f9ce92" },
+    { from: -5.5, to: 4.45, y: 0, width: 1.44, color: "#583825" },
+    { from: -5.5, to: 4.45, y: -0.08, width: 1.04, color: "#9b6941" },
+    { from: -5.55, to: 3.95, y: -0.38, width: 0.23, color: "#c79665" },
+    { from: -4.9, to: 2.75, y: 0.27, width: 0.16, color: "#72482f" },
   ],
-  head: { x: 4.15, radius: 1.45, fill: "#aa3b33", outline: "#49271e", outlineWidth: 0.48 },
-  gleam: { from: 3.65, to: 4.35, y: -0.52, width: 0.4, color: "#f39470" },
+  head: { x: 4.57, radiusX: 1.55, radiusY: 0.69, outline: "#633129", outlineWidth: 0.22 },
+  gleam: { from: 4.7, to: 5.55, y: -0.37, width: 0.16, color: "#ba7461" },
 };
 
+const gripStart = Math.min(...matchStyle.shaft.map(line => line.from - line.width / 2));
+const gripEnd = matchStyle.head.x + matchStyle.head.radiusX + matchStyle.head.outlineWidth / 2;
 const snapDistance = 5;
 const snapAngle = 25;
 
@@ -36,8 +46,8 @@ export function angularDifference(from: number, to: number): number {
 }
 
 export function isOnBoard({ x, y }: Point): boolean {
-  const { x: left, y: top, size } = boardView;
-  return x >= left && x <= left + size && y >= top && y <= top + size;
+  const { x: left, y: top, width, height } = boardView;
+  return x >= left && x <= left + width && y >= top && y <= top + height;
 }
 
 export function pickMatch(slots: readonly Slot[], point: Point, radius: number): Slot | undefined {
@@ -50,7 +60,7 @@ export function pickMatch(slots: readonly Slot[], point: Point, radius: number):
     const dy = point.y - slot.y;
     const along = dx * Math.cos(radians) + dy * Math.sin(radians);
     const across = -dx * Math.sin(radians) + dy * Math.cos(radians);
-    const distance = Math.hypot(Math.max(0, Math.abs(along) - matchHalfLength), across);
+    const distance = Math.hypot(Math.max(0, gripStart - along, along - gripEnd), across);
     if (distance <= closestDistance) {
       closest = slot;
       closestDistance = distance;

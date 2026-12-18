@@ -2,28 +2,31 @@ import { canMove, commitMove, startAttempt } from "../game/engine.ts";
 import type { DragSample, Puzzle, RecordedMove, Slot } from "../game/types.ts";
 import { angularDifference, guideSlots, transferDuration, transferPose } from "./boardGeometry.ts";
 import type { MatchPose } from "./boardGeometry.ts";
+import { carryMatchOrigin } from "./matchAppearance.ts";
 
 type TimedPose = { time: number; pose: MatchPose };
+type ReplayMatch = Slot & { origin: string };
 
 type ReplayStep = {
   start: number;
   placeAt: number;
   end: number;
-  from: Slot;
+  from: ReplayMatch;
   to: Slot;
-  before: readonly Slot[];
+  before: readonly ReplayMatch[];
   guides: readonly Slot[];
   drag: readonly TimedPose[];
 };
 
-export type ReplayTimeline = { length: number; steps: readonly ReplayStep[]; final: readonly Slot[] };
+export type ReplayTimeline = { length: number; steps: readonly ReplayStep[]; final: readonly ReplayMatch[] };
 
 export type ReplayFrame = {
-  matches: readonly Slot[];
+  matches: readonly ReplayMatch[];
   guides?: readonly Slot[];
   picked?: string;
   preview?: MatchPose;
   moving?: MatchPose;
+  movingOrigin?: string;
 };
 
 function prepareDrag(samples: readonly DragSample[], from: Slot, to: Slot): TimedPose[] {
@@ -58,6 +61,9 @@ function prepareDrag(samples: readonly DragSample[], from: Slot, to: Slot): Time
 export function buildReplay(puzzle: Puzzle, history: readonly Readonly<RecordedMove>[]): ReplayTimeline {
   let attempt = startAttempt(puzzle);
   const slots = new Map(puzzle.slots.map(slot => [slot.id, slot]));
+  const origins = new Map<string, string>();
+  const withOrigin = (slot: Slot): ReplayMatch => ({ ...slot, origin: `${puzzle.id}:${origins.get(slot.id) ?? slot.id}` });
+  const matches = () => puzzle.slots.filter(slot => attempt.occupied.includes(slot.id)).map(withOrigin);
   const steps: ReplayStep[] = [];
   let time = 180;
 
@@ -70,13 +76,14 @@ export function buildReplay(puzzle: Puzzle, history: readonly Readonly<RecordedM
     const drag = prepareDrag(move.drag ?? [], from, to);
     const placeAt = time + (drag.at(-1)?.time ?? 0);
     const guides = drag.length ? guideSlots(puzzle.slots.filter(slot => canMove(puzzle, attempt, { from: from.id, to: slot.id }))) : [];
-    steps.push({ start: time, placeAt, end: placeAt + transferDuration, from, to, drag, guides,
-      before: puzzle.slots.filter(slot => attempt.occupied.includes(slot.id)) });
+    steps.push({ start: time, placeAt, end: placeAt + transferDuration, from: withOrigin(from), to, drag, guides,
+      before: matches() });
     time = placeAt + transferDuration + 180;
+    carryMatchOrigin(origins, move);
     attempt = next;
   }
 
-  return { length: time + 220, steps, final: puzzle.slots.filter(slot => attempt.occupied.includes(slot.id)) };
+  return { length: time + 220, steps, final: matches() };
 }
 
 function previewAt(drag: readonly TimedPose[], time: number): MatchPose {
@@ -97,10 +104,12 @@ export function frameAt(timeline: ReplayTimeline, time: number): ReplayFrame {
   if (!step) return { matches: timeline.final };
   if (time < step.start) return { matches: step.before };
   if (time < step.placeAt) {
-    return { matches: step.before, guides: step.guides, picked: step.from.id, preview: previewAt(step.drag, time - step.start) };
+    return { matches: step.before, guides: step.guides, picked: step.from.id, preview: previewAt(step.drag, time - step.start),
+      movingOrigin: step.from.origin };
   }
   return {
     matches: step.before.filter(slot => slot.id !== step.from.id),
     moving: transferPose(step.from, step.to, (time - step.placeAt) / transferDuration),
+    movingOrigin: step.from.origin,
   };
 }
