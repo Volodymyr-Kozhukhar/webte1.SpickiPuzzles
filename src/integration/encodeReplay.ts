@@ -66,8 +66,10 @@ function drawFrame(context: CanvasRenderingContext2D, frame: ReplayFrame) {
   if (frame.moving && frame.movingOrigin) drawMatch(context, frame.moving, frame.movingOrigin);
 }
 
-function startRecorder(stream: MediaStream): MediaRecorder {
-  for (const mimeType of ["video/mp4", "video/webm;codecs=vp8", "video/webm", ""]) {
+const formats = ["video/mp4", "video/webm;codecs=vp8", "video/webm", ""];
+
+function startRecorder(stream: MediaStream, candidates: readonly string[]): MediaRecorder {
+  for (const mimeType of candidates) {
     if (mimeType && !MediaRecorder.isTypeSupported(mimeType)) continue;
     try {
       const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1_500_000 });
@@ -80,7 +82,7 @@ function startRecorder(stream: MediaStream): MediaRecorder {
   throw new Error("No available video encoder.");
 }
 
-export async function encodeReplay(timeline: ReplayTimeline, signal: AbortSignal): Promise<Blob> {
+export async function encodeReplay(timeline: ReplayTimeline, signal: AbortSignal, candidates = formats): Promise<Blob> {
   signal.throwIfAborted();
   const canvas = document.createElement("canvas");
   canvas.width = videoWidth;
@@ -98,7 +100,7 @@ export async function encodeReplay(timeline: ReplayTimeline, signal: AbortSignal
   const stopTracks = () => stream.getTracks().forEach(track => track.stop());
   let recorder: MediaRecorder;
   try {
-    recorder = startRecorder(stream);
+    recorder = startRecorder(stream, candidates);
   } catch (error) {
     stopTracks();
     throw error;
@@ -160,4 +162,46 @@ export async function encodeReplay(timeline: ReplayTimeline, signal: AbortSignal
     document.addEventListener("visibilitychange", syncVisibility);
     frame = requestAnimationFrame(render);
   });
+}
+
+// Some browsers report support but produce a file without a decodable frame.
+function checkFirstFrame(file: Blob, signal: AbortSignal): Promise<void> {
+  signal.throwIfAborted();
+  const video = document.createElement("video");
+  const url = URL.createObjectURL(file);
+  return new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(finish, 4000);
+    function finish() {
+      const decoded = video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0;
+      clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      video.onloadeddata = video.onerror = null;
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(url);
+      if (signal.aborted) reject(signal.reason);
+      else if (decoded) resolve();
+      else reject(new Error("Cannot decode the recorded video."));
+    }
+    signal.addEventListener("abort", finish, { once: true });
+    video.onloadeddata = video.onerror = finish;
+    video.preload = "auto";
+    video.src = url;
+  });
+}
+
+export async function playableReplay(timeline: ReplayTimeline, signal: AbortSignal): Promise<Blob> {
+  async function record(candidates: string[]) {
+    const file = await encodeReplay(timeline, signal, candidates);
+    await checkFirstFrame(file, signal);
+    return file;
+  }
+
+  try {
+    return await record(formats);
+  } catch (error) {
+    signal.throwIfAborted();
+    if (typeof MediaRecorder !== "function") throw error;
+    return record(["video/webm;codecs=vp8", "video/webm", ""]);
+  }
 }

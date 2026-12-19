@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Attempt, Puzzle } from "../game/types";
-import { encodeReplay } from "./encodeReplay";
+import { playableReplay } from "./encodeReplay";
 import { buildReplay } from "./replayTimeline";
 
 type VideoState = { phase: "working" | "error" } | { phase: "ready"; url: string; extension: string };
@@ -29,7 +29,7 @@ export function AttemptVideo({ puzzle, attempt, disabled }: { puzzle: Puzzle; at
     request.current = controller;
 
     try {
-      const file = await encodeReplay(buildReplay(puzzle, attempt.history), controller.signal);
+      const file = await playableReplay(buildReplay(puzzle, attempt.history), controller.signal);
       if (controller.signal.aborted) return;
       url.current = URL.createObjectURL(file);
       setVideo({ phase: "ready", url: url.current, extension: file.type.startsWith("video/mp4") ? "mp4" : "webm" });

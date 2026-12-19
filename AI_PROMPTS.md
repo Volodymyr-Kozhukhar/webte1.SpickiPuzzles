@@ -1,5 +1,12 @@
 # AI prompt log
 
+## Final integration and testing
+- Simplify the controls, move gestures next to the guide, and prevent Roman numerals from overlapping.
+- Redesign the desktop and phone interface. Make the matchsticks longer, with darker wood grain and slightly irregular rounded heads.
+- Refactor the game for readability while keeping its behavior and appearance.
+- Check the course requirements and test desktop and mobile layouts. Fix empty or unreadable recordings and fit the board on landscape phones. Run the tests again.
+- Prepare a clean build for the school server and a submission archive.
+
 ## Final visual design
 - Make the board, categories, Slovak guide, and replay easy to use on computers, tablets, and phones. Take inspiration from the warm Chess.com Brown palette and the defined silhouettes of its Neo pieces. Redesign the matchsticks. Use an 8 × 8 board in replay videos, and keep the board framing and match scale fixed across puzzle categories while fitting the widest puzzle on phones.
 

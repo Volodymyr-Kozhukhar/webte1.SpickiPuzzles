@@ -17,8 +17,11 @@ export function canMove(puzzle: Puzzle, attempt: Attempt, move: Move): boolean {
   const position = placementKey(target);
 
   // Opposite heads share a position, while intersecting matches use different axes.
-  return !puzzle.slots.some(slot => slot.id !== move.from && attempt.occupied.includes(slot.id)
-    && placementKey(slot) === position);
+  for (const slot of puzzle.slots) {
+    if (slot.id === move.from || !attempt.occupied.includes(slot.id)) continue;
+    if (placementKey(slot) === position) return false;
+  }
+  return true;
 }
 
 export function commitMove(puzzle: Puzzle, attempt: Attempt, move: RecordedMove): Attempt | null {

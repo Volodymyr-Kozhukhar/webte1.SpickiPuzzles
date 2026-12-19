@@ -4,7 +4,7 @@ import { canGoNext, canGoPrevious, createSession, currentAttempt, currentPuzzle,
   resetCurrent, selectCategory } from "./session.ts";
 import type { GameSession } from "./session.ts";
 import { loadSession, saveSession } from "./storage.ts";
-import { readDragSamples } from "./replayData.ts";
+import { recordedMove } from "./replayData.ts";
 import type { Attempt, Category, Move, Puzzle, RecordedMove } from "./types.ts";
 
 type Panel = "hint" | "solution" | null;
@@ -115,13 +115,13 @@ export function createGame(
 
   function canPreview(move: Move): boolean {
     const { puzzle, attempt, solved } = snapshot;
-    return Boolean(!pending && !solved && view !== "solution" && puzzle && attempt && canMove(puzzle, attempt, move));
+    if (pending || solved || view === "solution" || !puzzle || !attempt) return false;
+    return canMove(puzzle, attempt, move);
   }
 
   function beginMove(move: RecordedMove): Placement | null {
     if (!canPreview(move)) return null;
-    const drag = readDragSamples(move.drag);
-    const transfer = { move: { from: move.from, to: move.to, ...(drag && { drag }) }, placed: false };
+    const transfer = { move: recordedMove(move.from, move.to, move.drag), placed: false };
     pending = transfer;
     publish();
 

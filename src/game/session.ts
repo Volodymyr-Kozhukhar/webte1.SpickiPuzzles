@@ -48,7 +48,8 @@ function withProgress(session: GameSession, category: Category, progress: Catego
 function clearUnfinished(puzzles: readonly Puzzle[], progress: CategoryProgress): CategoryProgress {
   function clear(attempt: Attempt): Attempt {
     const puzzle = puzzles.find(item => item.id === attempt.puzzleId);
-    return attempt.history.length && puzzle && !isSolved(puzzle, attempt) ? startAttempt(puzzle) : attempt;
+    if (!attempt.history.length || !puzzle || isSolved(puzzle, attempt)) return attempt;
+    return startAttempt(puzzle);
   }
 
   return {
@@ -86,7 +87,8 @@ export function canGoPrevious(session: GameSession): boolean {
 export function canGoNext(puzzles: readonly Puzzle[], session: GameSession): boolean {
   const progress = activeProgress(session);
   const puzzle = currentPuzzle(puzzles, session);
-  return Boolean(progress && puzzle && (progress.solvedPuzzleIds.includes(puzzle.id) || isSolved(puzzle, progress.attempt)));
+  if (!progress || !puzzle) return false;
+  return progress.solvedPuzzleIds.includes(puzzle.id) || isSolved(puzzle, progress.attempt);
 }
 
 export function previousPuzzle(session: GameSession): GameSession {
@@ -138,16 +140,16 @@ export function playMove(puzzles: readonly Puzzle[], session: GameSession, move:
 
   const attempt = commitMove(puzzle, progress.attempt, move);
   if (!attempt) return session;
-  const solvedPuzzleIds = !progress.solvedPuzzleIds.includes(puzzle.id) && isSolved(puzzle, attempt)
-    ? [...progress.solvedPuzzleIds, puzzle.id]
-    : progress.solvedPuzzleIds;
+  let solvedPuzzleIds = progress.solvedPuzzleIds;
+  if (!solvedPuzzleIds.includes(puzzle.id) && isSolved(puzzle, attempt)) {
+    solvedPuzzleIds = [...solvedPuzzleIds, puzzle.id];
+  }
   return withProgress(session, puzzle.category, { ...progress, attempt, solvedPuzzleIds });
 }
 
 export function resetCurrent(puzzles: readonly Puzzle[], session: GameSession): GameSession {
   const progress = activeProgress(session);
   const puzzle = currentPuzzle(puzzles, session);
-  return progress && puzzle
-    ? withProgress(session, puzzle.category, { ...progress, attempt: startAttempt(puzzle) })
-    : session;
+  if (!progress || !puzzle) return session;
+  return withProgress(session, puzzle.category, { ...progress, attempt: startAttempt(puzzle) });
 }

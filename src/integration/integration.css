@@ -538,6 +538,50 @@ kbd {
   }
 }
 
+@media screen and (orientation: landscape) and (max-height: 34rem) {
+  .game-shell {
+    max-inline-size: 64rem;
+    padding: 0.25rem 0.75rem 1rem;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .game-brand h1 {
+    font-size: 1.25rem;
+  }
+
+  .game-brand p {
+    display: none;
+  }
+
+  .header-actions {
+    grid-column: auto;
+    margin: 0;
+  }
+
+  .categories {
+    margin-block-end: 0.5rem;
+  }
+
+  .play-area {
+    grid-template-areas: "board task" "board controls";
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-rows: auto 1fr;
+    gap: 0.5rem;
+  }
+
+  .board-card {
+    padding: 0.25rem;
+  }
+
+  .board {
+    /* Reserve space for the title, categories and board padding. */
+    inline-size: auto;
+    max-inline-size: 100%;
+    max-block-size: calc(100dvh - 7.5rem);
+    margin-inline: auto;
+  }
+}
+
 .attempt-video {
   inline-size: min(33rem, calc(100% - 1.5rem));
   max-block-size: calc(100% - 1.5rem);

@@ -549,6 +549,30 @@ test("video export falls back to WebM when MP4 recording is unavailable", async 
   await expect(page.getByRole("button", { name: "Zavrieť video" })).toBeInViewport({ ratio: 1 });
 });
 
+for (const failure of ["empty", "undecodable"]) {
+  test(`video export retries an ${failure} first recording`, async ({ page }) => {
+    await page.addInitScript(failure => {
+      const start = MediaRecorder.prototype.start;
+      MediaRecorder.prototype.start = function (...args) {
+        MediaRecorder.prototype.start = start;
+        this.addEventListener("dataavailable", event => {
+          event.stopImmediatePropagation();
+          const data = new Blob(failure === "empty" ? [] : ["invalid video"], { type: this.mimeType });
+          this.ondataavailable?.(new BlobEvent("dataavailable", { data }));
+        });
+        start.apply(this, args);
+      };
+    }, failure);
+    await openPuzzle(page);
+    await solvePlus(page);
+    const saved = await recordedHistory(page);
+    await page.locator(".watch-video").click();
+    await expect(page.locator("dialog video")).toHaveJSProperty("videoWidth", 640, { timeout: 15000 });
+    await expect(page.locator(".download-video")).toHaveAttribute("download", "spickipuzzles-logic-1.webm");
+    expect(await recordedHistory(page)).toEqual(saved);
+  });
+}
+
 test("video failure shows an error without changing the solved attempt or blocking navigation", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(globalThis, "MediaRecorder", { value: undefined }));
   await openPuzzle(page, "logic-1", ["logic-2"]);
@@ -609,6 +633,15 @@ test("the board omits the occupied axis and places a reversed match with reduced
 
 test.describe("touch board", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("the whole board fits on landscape phones", async ({ page }) => {
+    await openPuzzle(page, "roman-3");
+    for (const [width, height] of [[568, 320], [667, 375], [740, 360], [844, 390], [915, 412], [932, 430]]) {
+      await page.setViewportSize({ width, height });
+      await expect(board(page)).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  });
 
   test("a cancelled touch keeps the layout and the rotation buttons support placement", async ({ page }) => {
     await openPuzzle(page);

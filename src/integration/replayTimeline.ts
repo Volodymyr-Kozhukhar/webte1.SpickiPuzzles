@@ -75,10 +75,16 @@ export function buildReplay(puzzle: Puzzle, history: readonly Readonly<RecordedM
 
     const drag = prepareDrag(move.drag ?? [], from, to);
     const placeAt = time + (drag.at(-1)?.time ?? 0);
-    const guides = drag.length ? guideSlots(puzzle.slots.filter(slot => canMove(puzzle, attempt, { from: from.id, to: slot.id }))) : [];
-    steps.push({ start: time, placeAt, end: placeAt + transferDuration, from: withOrigin(from), to, drag, guides,
-      before: matches() });
-    time = placeAt + transferDuration + 180;
+    const end = placeAt + transferDuration;
+    const guides = drag.length
+      ? guideSlots(puzzle.slots.filter(slot => canMove(puzzle, attempt, { from: from.id, to: slot.id })))
+      : [];
+    steps.push({
+      start: time, placeAt, end,
+      from: withOrigin(from), to,
+      before: matches(), drag, guides,
+    });
+    time = end + 180;
     carryMatchOrigin(origins, move);
     attempt = next;
   }
@@ -104,8 +110,13 @@ export function frameAt(timeline: ReplayTimeline, time: number): ReplayFrame {
   if (!step) return { matches: timeline.final };
   if (time < step.start) return { matches: step.before };
   if (time < step.placeAt) {
-    return { matches: step.before, guides: step.guides, picked: step.from.id, preview: previewAt(step.drag, time - step.start),
-      movingOrigin: step.from.origin };
+    return {
+      matches: step.before,
+      guides: step.guides,
+      picked: step.from.id,
+      preview: previewAt(step.drag, time - step.start),
+      movingOrigin: step.from.origin,
+    };
   }
   return {
     matches: step.before.filter(slot => slot.id !== step.from.id),

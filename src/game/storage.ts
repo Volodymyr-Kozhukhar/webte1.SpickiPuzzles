@@ -1,6 +1,6 @@
 import { categories } from "./catalog.ts";
 import { commitMove, isSolved, startAttempt } from "./engine.ts";
-import { readDragSamples } from "./replayData.ts";
+import { recordedMove } from "./replayData.ts";
 import { createSession } from "./session.ts";
 import type { CategoryProgress, GameSession } from "./session.ts";
 import type { Attempt, Category, Puzzle } from "./types";
@@ -16,17 +16,24 @@ function saveAttempt({ puzzleId, history }: Attempt) {
   return { puzzleId, history };
 }
 
+type SavedCategory = ReturnType<typeof saveCategory>;
+
+function saveCategory(state: CategoryProgress) {
+  return {
+    ...saveAttempt(state.attempt),
+    remaining: state.remaining,
+    previous: state.previous.map(saveAttempt),
+    forward: state.forward.map(saveAttempt),
+    solvedPuzzleIds: state.solvedPuzzleIds,
+  };
+}
+
 export function saveSession(storage: Pick<Storage, "setItem">, session: GameSession): boolean {
-  const progress = Object.fromEntries(categories.flatMap(category => {
+  const progress: Partial<Record<Category, SavedCategory>> = {};
+  for (const category of categories) {
     const state = session.progress[category];
-    return state ? [[category, {
-      ...saveAttempt(state.attempt),
-      remaining: state.remaining,
-      previous: state.previous.map(saveAttempt),
-      forward: state.forward.map(saveAttempt),
-      solvedPuzzleIds: state.solvedPuzzleIds,
-    }]] : [];
-  }));
+    if (state) progress[category] = saveCategory(state);
+  }
   try {
     storage.setItem(storageKey, JSON.stringify({ version, category: session.category, progress }));
     return true;
@@ -44,8 +51,7 @@ function restoreAttempt(puzzles: ReadonlyMap<string, Puzzle>, value: unknown): A
   let attempt = startAttempt(puzzle);
   for (const move of value.history) {
     if (!isRecord(move) || typeof move.from !== "string" || typeof move.to !== "string") return;
-    const drag = readDragSamples(move.drag);
-    const next = commitMove(puzzle, attempt, { from: move.from, to: move.to, ...(drag && { drag }) });
+    const next = commitMove(puzzle, attempt, recordedMove(move.from, move.to, move.drag));
     if (!next) return;
     attempt = next;
   }

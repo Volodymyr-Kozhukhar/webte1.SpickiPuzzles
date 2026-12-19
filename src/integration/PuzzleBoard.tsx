@@ -2,15 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { GameController } from "../game/controller";
 import { placementKey } from "../game/slotGeometry";
-import type { Attempt, Puzzle, RecordedMove, Slot } from "../game/types";
-import { boardStyle, boardView, guideSlots, isOnBoard, matchHalfLength, matchStyle, pickMatch, snapMatch, transferDuration, transferPose } from "./boardGeometry";
+import type { Attempt, Puzzle, Slot } from "../game/types";
+import { boardStyle, boardView, guideSlots, isOnBoard, matchHalfLength, matchStyle, pickMatch, snapMatch } from "./boardGeometry";
 import type { MatchPose, Point } from "./boardGeometry";
+import { useMatchTransfer } from "./useMatchTransfer";
 import { createDragRecording } from "./dragRecording";
 import { carryMatchOrigin, matchAppearance } from "./matchAppearance";
 
 type Pick = { source: Slot; attempt: Attempt; angle: number; recording: ReturnType<typeof createDragRecording> };
 type Drag = { pick: Pick; pointerId: number; start: Point; point: Point };
-type Transfer = { from: string; pose: MatchPose };
 
 type BoardProps = {
   game: GameController;
@@ -42,18 +42,18 @@ function availableSlots(game: GameController, puzzle: Puzzle, from: string) {
   return puzzle.slots.filter(slot => game.canPreview({ from, to: slot.id }));
 }
 
+function drawStroke({ from, to, y, width, color }: typeof matchStyle.gleam) {
+  return <line key={from + ":" + y} x1={from} x2={to} y1={y} y2={y} stroke={color} strokeWidth={width} />;
+}
+
 function Match({ pose, origin, className }: { pose: MatchPose; origin: string; className?: string }) {
   const { shaft, head, gleam } = matchStyle;
   const { wood, path, fill, specks } = useMemo(() => matchAppearance(origin), [origin]);
   return (
     <g className={className} transform={matchTransform(pose)} strokeLinecap="round">
-      {[...shaft, ...wood].map(({ from, to, y, width, color }) => (
-        <line key={from + ":" + y} x1={from} x2={to} y1={y} y2={y} stroke={color} strokeWidth={width} />
-      ))}
+      {[...shaft, ...wood].map(drawStroke)}
       <path d={path} fill={fill} stroke={head.outline} strokeWidth={head.outlineWidth} />
-      {[gleam, ...specks].map(({ from, to, y, width, color }) => (
-        <line key={from + ":" + y} x1={from} x2={to} y1={y} y2={y} stroke={color} strokeWidth={width} />
-      ))}
+      {[gleam, ...specks].map(drawStroke)}
     </g>
   );
 }
@@ -62,10 +62,9 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
   const { x, y, width, height } = boardView;
   const svg = useRef<SVGSVGElement>(null);
   const activeDrag = useRef<Drag | null>(null);
-  const cancelTransfer = useRef<(() => void) | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [picked, setPicked] = useState<Pick | null>(null);
-  const [transfer, setTransfer] = useState<Transfer | null>(null);
+  const { transfer, animateMove } = useMatchTransfer();
 
   const origins = useMemo(() => {
     const result = new Map<string, string>();
@@ -85,9 +84,8 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
   const snap = currentDrag && pose && isOnBoard(currentDrag.point) && isOnBoard(pose)
     ? snapMatch(targets, pose)
     : undefined;
-  const preview = snap ?? pose ?? (selected && selected.angle !== selected.source.angle
-    ? { ...selected.source, angle: selected.angle }
-    : null);
+  const rotated = selected && selected.angle !== selected.source.angle;
+  const preview = snap ?? pose ?? (rotated ? { ...selected.source, angle: selected.angle } : null);
 
   const updateDrag = useCallback((next: Drag, forceSample = false) => {
     next.pick.recording.sample(dragPose(next), performance.now(), forceSample);
@@ -110,52 +108,6 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
     if (current && (disabled || current.pick.attempt !== attempt)) releaseDrag();
     setPicked(selection => !disabled && selection?.attempt === attempt ? selection : null);
   }, [attempt, disabled, releaseDrag]);
-
-  const animateMove = useCallback((move: RecordedMove): boolean => {
-    const { from, to } = move;
-    const source = puzzle.slots.find(slot => slot.id === from);
-    const target = puzzle.slots.find(slot => slot.id === to);
-    if (!source || !target) return false;
-    const placement = game.beginMove(move);
-    if (!placement) return false;
-    setPicked(null);
-
-    const finish = () => {
-      cancelTransfer.current = null;
-      try {
-        placement.place();
-      } finally {
-        setTransfer(null);
-        placement.finish();
-      }
-    };
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finish();
-      return true;
-    }
-
-    const start = performance.now();
-    let frame: number;
-    const advance = (now: number) => {
-      const progress = Math.max(0, (now - start) / transferDuration);
-      if (progress >= 1) {
-        finish();
-        return;
-      }
-      setTransfer({ from, pose: transferPose(source, target, progress) });
-      frame = requestAnimationFrame(advance);
-    };
-    cancelTransfer.current = () => {
-      cancelAnimationFrame(frame);
-      cancelTransfer.current = null;
-      placement.finish();
-    };
-    setTransfer({ from, pose: source });
-    frame = requestAnimationFrame(advance);
-
-    return true;
-  }, [game, puzzle]);
 
   function startDrag(event: ReactPointerEvent<SVGSVGElement>) {
     if (disabled || activeDrag.current || event.button !== 0 || !event.isPrimary) return;
@@ -184,11 +136,18 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
     const { source, angle } = current.pick;
     const destination = dragPose({ ...current, point });
     const tapped = Math.hypot(point.x - current.start.x, point.y - current.start.y) < 2;
-    if (!tapped || angle !== source.angle) {
-      const target = isOnBoard(destination) ? snapMatch(availableSlots(game, puzzle, source.id), destination) : undefined;
-      if (target) {
-        const drag = current.pick.recording.finish(target, performance.now());
-        if (animateMove({ from: source.id, to: target.id, drag })) return;
+    const movedOrRotated = !tapped || angle !== source.angle;
+    const target = movedOrRotated && isOnBoard(destination)
+      ? snapMatch(availableSlots(game, puzzle, source.id), destination)
+      : undefined;
+
+    if (target) {
+      const drag = current.pick.recording.finish(target, performance.now());
+      const placement = game.beginMove({ from: source.id, to: target.id, drag });
+      if (placement) {
+        setPicked(null);
+        animateMove(source, target, placement);
+        return;
       }
     }
     if (tapped) setPicked(current.pick);
@@ -224,7 +183,6 @@ export function PuzzleBoard({ game, puzzle, attempt, layout, disabled }: BoardPr
       window.removeEventListener("pointerup", dropMatch);
       window.removeEventListener("pointercancel", cancelDrag);
       window.removeEventListener("blur", cancelSelection);
-      cancelTransfer.current?.();
     };
   }, [dropMatch, releaseDrag, updateDrag]);
 

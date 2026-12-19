@@ -1,6 +1,12 @@
-import type { DragSample } from "./types.ts";
+import type { DragSample, RecordedMove } from "./types.ts";
 
 export const maxDragSamples = 180;
+
+// Keep the move even if its optional pointer path is invalid.
+export function recordedMove(from: string, to: string, path: unknown): RecordedMove {
+  const drag = readDragSamples(path);
+  return drag ? { from, to, drag } : { from, to };
+}
 
 export function readDragSamples(value: unknown): DragSample[] | undefined {
   if (!Array.isArray(value) || value.length < 2 || value.length > maxDragSamples) return undefined;
